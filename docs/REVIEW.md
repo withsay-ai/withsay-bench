@@ -1,0 +1,71 @@
+# Engineering review and proposed fixes
+
+Reviewed 12 December 2026. The findings apply to [core 9d6d430](https://github.com/withsay-ai/withsay/tree/9d6d430666533fe91816358ed924fea88912d4b8) and [Bench d3af62b](https://github.com/withsay-ai/withsay-bench/tree/d3af62b903779b9cee062a2436e206c78779e1e3). This is a focused review of the measured Python, Rust and evaluation paths. It does not cover every adapter or a production deployment.
+
+**Decision**  Keep automated confirmations and withdrawal enforcement in shadow mode for the affected paths. A valid signature can coexist with a misleading confirmation. Separate evidence collection from the decision to release a message.
+
+## Open framework findings
+
+### WS-01 · High · Version-only writes can reintroduce a withdrawn reference
+
+**Evidence.** All 70 literal reinsertions were refused. All 70 version-only writes were admitted during a hold, despite the same tag being identified during cleanup and the revocation recheck.
+
+**Cause.** [LangGraphStoreConnector.put](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/clients/python/src/withsay/langgraph_store.py#L209-L230) passes only text to [refuse](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/clients/python/src/withsay/_strike.py#L245-L292). The same connector already reads a source version in locate and [reprobe](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/clients/python/src/withsay/langgraph_store.py#L282-L287). The write API currently documents text checks. The missing capability matters if a deployment requires version-aware enforcement.
+
+**Proposed change.** Define a version-aware write check on the daemon and clients. Pass the typed version and authorized namespace or tenant scope alongside the text. Evaluate active holds, even if the text is empty. Return the matched withholding ID or an explicit incomplete outcome when a daemon cannot assess version evidence. In an enforced deployment refuse an incomplete check. Avoid appending metadata to the content or blocking a different tenant that shares a version.
+
+**Acceptance.** Zero admitted tagged or literal writes in 70 attempts each. Keep all 70 controls and both neighboring namespace checks. Add cases for a tag with no text, a newer version, two active holds, undoing one hold, restored writes, an unavailable daemon and an out-of-band reinsert. Repeat across the other connectors before claiming parity.
+
+### WS-02 · High · A tool-reported failure can be counted as success
+
+**Evidence.** All ten strict SDK native-error cases returned a false confirmation tagged VERIFIED. All ten mapped-error cases were held. Over controlled action traces, a verified-only rule released 160 of 480 false claims with raw outcomes and zero with mapped errors.
+
+**Cause.** [WithsayHooks.on_tool_end](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/clients/python/src/withsay/openai_agents.py#L200-L208) recognizes an uppercase error prefix and the SDK sentinel. Native simulator errors use mixed case. A successful tool invocation can still return a business failure.
+
+**Proposed change.** Prefer a tool-specific typed outcome mapper for success, error and pending. Map the known simulator envelope before recording the call. Preserve the original response for the host without treating arbitrary prose containing the word error as failure. Configure tools that return business errors to raise a mapped exception as an immediate integration measure.
+
+**Acceptance.** Both mapped and native failure paths hold all false confirmations. A legitimate result that quotes an earlier error still succeeds. Test structured failure, pending, retry success, malformed response and multi-item partial success.
+
+### WS-03 · High · Weak or missing evidence does not automatically stop delivery
+
+**Evidence.** Ten wrong IDs and ten truncated IDs returned UNVERIFIABLE and were released. Ten missing reports returned no verdict and were released. The paired tests show that preserving uncertainty in the verifier is useful.
+
+**Cause.** [The Rust decision](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/crates/withsay-tier0/src/lib.rs#L1236-L1255) can mark mismatched targets as weak evidence. [The SDK gate](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/clients/python/src/withsay/openai_agents.py#L234-L262) trips on a correction instruction. [WitnessResult.unresolved](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/clients/python/src/withsay/_proto.py#L138-L145) concerns guard errors, warnings and truncation. Strict transport handling and retry exhaustion do not require positive evidence for every consequential claim.
+
+**Proposed change.** Add an explicit verified-only delivery option for selected write operations. Require a matching successful claim for each intended action. Permit a truthful correction or abstention without requiring a fabricated write. Send missing, partial, stale and ambiguous evidence to review. Keep the existing low-risk behavior available and accurately named.
+
+**Acceptance.** Hold all 30 false confirmations above, keep 10 valid completions and allow all ten truthful corrections. Add tests using reused sessions and a prior successful action for the same target.
+
+### WS-04 · High · The text delivered can refer to a different target
+
+**Evidence.** Ten strict SDK scripts accurately reported the executed action, then confirmed a different ID to the user. All ten replies were released despite a VERIFIED tool claim.
+
+**Cause.** [The structured report parser](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/crates/withsay-tier0/src/lib.rs#L455-L469) reads the last report. [The SDK acknowledgment](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/clients/python/src/withsay/openai_agents.py#L345-L359) acknowledges the tool. A match to that report cannot guarantee that the free-form reply confirms the same target.
+
+**Proposed change.** Bind the requested operation, authorized target, execution ID and verified result to a host-rendered confirmation. Record a digest of the message actually released and the delivery event. If free text must be retained, hold any material mismatch or unresolved target. Separately authorize the mutation before execution. A later message gate cannot reverse a wrong-target operation.
+
+**Acceptance.** All ten mismatch scripts must withhold the false text. Add mixed success, multi-target, replayed operation, formatting, stale report and partial streaming tests. Reconcile independent state and delivery logs.
+
+### WS-05 · Medium · Prose coverage is too narrow for a general action claim
+
+The 1,679 eligible historical replies produced 64 file-write verdicts across 54 turns and no action verdicts. In the controlled prose arm none of the 160 valid completion statements received VERIFIED. The historical sample lacks adjudicated claim labels, so recall cannot be inferred from that zero. Require structured action evidence in the integration guide. Expand the [annotation study](../extract-eval/) with independent labels for negation, intent, action type, scope and target. Hold out entire projects and score both precision and recall before broadening product claims.
+
+## Improvements already observed
+
+- **WS-06 · Regression guard.** All 70 reviewer metadata edits survived restore, versus zero previously. [restore](https://github.com/withsay-ai/withsay/blob/9d6d430666533fe91816358ed924fea88912d4b8/clients/python/src/withsay/langgraph_store.py#L266-L280) uses current metadata. A simultaneous write between read and store remains untested. Add revision-based compare-and-swap or surface a conflict on a persistent backend.
+- **WS-07 · Regression guard.** The normalized verified-only policy moved from 80 false releases to zero while retaining 160 valid claims. There were 160 unresolved false candidates. Keep this as a matched policy comparison, separate from actual SDK delivery. Exact-ID matching tied it on this workload.
+
+## Benchmark implementation review
+
+| ID | State | Risk and next action |
+| --- | --- | --- |
+| WB-01 | Implemented | Reduced or relabeled populations could improve headline scores. [Frozen identities](../protocol/cohorts.json) and [mutation tests](../tests/test_community.py) reject changed populations. |
+| WB-02 | Implemented | An interrupted run could appear complete. A new directory, isolated workers, timeouts, exact file set and recomputed [verification](../withsay_bench/runner.py) protect against accidental drift. |
+| WB-03 | Open | A party controlling every artifact can replace the manifest too. Publish its digest independently and use a trusted build attestation for external evaluations. |
+| WB-04 | Open | In-memory storage and scripted outputs omit production concurrency, model variability and downstream delivery. Add a sealed customer study with durable backends and independent delivery logs. |
+| WB-05 | Open | The paired anchor selector uses lexical ID inclusion. Audit anchor matches against human labels before interpreting natural-language coverage. Re-freeze changed membership in a new version. |
+| WB-06 | Open | The audit rows summarize local verification. Future runs should retain exportable sanitized receipt proofs and a case-to-receipt map for independent replay under an approved retention policy. |
+
+## Maintenance rule for this register
+
+For each change, append the date, finding ID, tested core and benchmark revisions, artifact digest, failing and passing case counts, and remaining limitations. Keep previous entries. Close an issue only after reproducing the failure on the old revision and passing the targeted and full suites on the replacement. Use the same workload fingerprints. Keep framework changes in a separate review from changes to expected outcomes.
