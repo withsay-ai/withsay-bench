@@ -4,3 +4,6 @@ dist/
 __pycache__/
 *.egg-info/
 .withsay/
+/runs/
+/.cache/
+.ruff_cache/
