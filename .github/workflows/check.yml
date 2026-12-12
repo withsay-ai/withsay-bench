@@ -1,0 +1,35 @@
+name: Workspace checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: withsay-ai/withsay
+          ref: main
+          path: workspace
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Test this revision in the core workspace
+        run: |
+          mv workspace/tools "$RUNNER_TEMP/pinned-tools"
+          mv candidate workspace/tools
+      - uses: dtolnay/rust-toolchain@stable
+      - working-directory: workspace
+        run: |
+          python3 -m unittest discover -s tools/extract-eval
+          python3 -m unittest discover -s tools/live-stores
+          cargo run --locked -p withsay-extract --example eval -- tools/extract-eval/seed/seed.jsonl --out target/seed-report.json
