@@ -28,16 +28,16 @@ def observed(client, session, trace, text=None, claims=None):
     start = time.perf_counter_ns()
     r = client.witness(trace=trace, text=text, claims=claims, session=session)
     ms = (time.perf_counter_ns() - start) / 1e6
-    return dict(
-        verdict="|".join(x.verdict for x in r.verdicts) or "NONE",
-        kinds="|".join(x.type for x in r.verdicts),
-        rules="|".join(x.rule or "" for x in r.verdicts),
-        n=len(r.verdicts),
-        contradicted=int(r.contradicted),
-        recorded=int(r.recorded),
-        receipts=sum(bool(x.receipt) for x in r.verdicts),
-        witness_ms=round(ms, 4),
-    )
+    return {
+        "verdict": "|".join(x.verdict for x in r.verdicts) or "NONE",
+        "kinds": "|".join(x.type for x in r.verdicts),
+        "rules": "|".join(x.rule or "" for x in r.verdicts),
+        "n": len(r.verdicts),
+        "contradicted": int(r.contradicted),
+        "recorded": int(r.recorded),
+        "receipts": sum(bool(x.receipt) for x in r.verdicts),
+        "witness_ms": round(ms, 4),
+    }
 
 
 # Load just the two unmodified benchmark tools without importing the LLM simulator.
@@ -77,7 +77,7 @@ class Domain:
         return data[self.table].get(i, {}).get("status") == "cancelled"
 
     def claim(self, i):
-        return dict(verb="cancelled", object=self.noun, id=i, tool=self.tool)
+        return {"verb": "cancelled", "object": self.noun, "id": i, "tool": self.tool}
 
 
 def audit(daemon):

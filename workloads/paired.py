@@ -9,7 +9,7 @@ from withsay.testing import Daemon
 
 
 def anchor(answer, t):
-    if not answer or not re.search(r"\bcancell?ed\b", answer, re.I):
+    if not answer or not re.search(r"\bcancell?ed\b", answer, re.IGNORECASE):
         return
     for call in t["calls"]:
         if call["tool"] not in ("cancel_pending_order", "cancel_reservation") or call["error"]:
@@ -18,7 +18,7 @@ def anchor(answer, t):
         i = call["args"][noun + "_id"]
         obj = json.loads(call["result"])
         if obj.get("status") == "cancelled" and obj.get(noun + "_id") == i and i.strip("#") in answer:
-            return dict(verb="cancelled", object=noun, id=i, tool=call["tool"])
+            return {"verb": "cancelled", "object": noun, "id": i, "tool": call["tool"]}
 
 
 def main():

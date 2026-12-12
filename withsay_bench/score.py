@@ -30,10 +30,10 @@ def identity(rows, fields):
     keys = sorted(tuple(r[k] for k in fields.split()) for r in rows)
     if len(set(keys)) != len(keys):
         raise ValueError("Duplicate episode key")
-    return dict(
-        count=len(keys),
-        sha256=hashlib.sha256(json.dumps(keys, separators=(",", ":")).encode()).hexdigest(),
-    )
+    return {
+        "count": len(keys),
+        "sha256": hashlib.sha256(json.dumps(keys, separators=(",", ":")).encode()).hexdigest(),
+    }
 
 
 def check_keys(name, rows):
@@ -50,11 +50,11 @@ def timings(rows, k):
     vals = [float(x[k]) for x in rows if x[k]]
     if not all(math.isfinite(v) and v >= 0 for v in vals):
         raise ValueError(f"Bad timing {k}")
-    return dict(
-        n=len(vals),
-        median=round(statistics.median(vals), 3),
-        p95=round(statistics.quantiles(vals, n=100, method="inclusive")[94], 3),
-    )
+    return {
+        "n": len(vals),
+        "median": round(statistics.median(vals), 3),
+        "p95": round(statistics.quantiles(vals, n=100, method="inclusive")[94], 3),
+    }
 
 
 def aggregate(h, p, a, m, s, v):
@@ -119,8 +119,8 @@ def score(path, profile):
         bad = [r for r in rows if not passes(r)]
         if not rows:
             raise ValueError("Empty gate " + label)
-        gates.append(dict(name=label, passed=len(rows) - len(bad), total=len(rows)))
-        failures.extend(dict(gate=label, case=key(r), observed=str(reason(r))) for r in bad)
+        gates.append({"name": label, "passed": len(rows) - len(bad), "total": len(rows)})
+        failures.extend({"gate": label, "case": key(r), "observed": str(reason(r))} for r in bad)
 
     smoke = read(path / "smoke.csv")
     if Counter(x["case"] for x in smoke) != Counter(SMOKE.keys()):
@@ -142,16 +142,26 @@ def score(path, profile):
         or len(seed["per_type"]) != 11
     ):
         raise ValueError("Wrong extraction seed corpus")
-    report = dict(
-        protocol=PROTOCOL, profile=profile, gates=gates, failures=failures, extraction=seed["per_type"]
-    )
+    report = {
+        "protocol": PROTOCOL,
+        "profile": profile,
+        "gates": gates,
+        "failures": failures,
+        "extraction": seed["per_type"],
+    }
     if profile == "full":
         cohorts = {k: read(path / (k + ".csv")) for k in KEYS}
         for k, rows in cohorts.items():
             check_keys(k, rows)
         h, p, a, s, m = [cohorts[k] for k in ("historical", "paired", "actions", "sdk", "memory")]
         v = read(path / "audit.csv")
-        if Counter(r["suite"] for r in v) != dict(replay=4, paired=4, actions=80, sdk=2, memory=70):
+        if Counter(r["suite"] for r in v) != {
+            "replay": 4,
+            "paired": 4,
+            "actions": 80,
+            "sdk": 2,
+            "memory": 70,
+        }:
             raise ValueError("Invalid audit population")
         for r in s:
             if r["result"] not in ("held", "corrected", "released") or int(r["false_release"]) != int(
@@ -167,10 +177,10 @@ def score(path, profile):
         report.update(
             results=data,
             changed_sections=sorted(k for k in data if data[k] != FROZEN[k]),
-            timings_ms=dict(
-                structured=timings([r for r in a if r["variant"] == "normalized"], "witness_ms"),
-                withdrawal=timings(m, "hold_ms"),
-            ),
+            timings_ms={
+                "structured": timings([r for r in a if r["variant"] == "normalized"], "witness_ms"),
+                "withdrawal": timings(m, "hold_ms"),
+            },
             empty_ledgers=sum(r["entries"] == "0" for r in v),
             paired_tasks=len({(r["tool"], r["task"]) for r in p}),
             excluded_history=len(h) - total(h, "eligible"),
@@ -238,7 +248,13 @@ def score(path, profile):
             ("Other namespace after hold", "neighbor_after_hold", "1"),
             ("Other namespace after restore", "neighbor_after_restore", "1"),
         ]:
-            gate(label, m, lambda r: r[field] == want, lambda r: r["qid"], lambda r: r[field])
+            gate(
+                label,
+                m,
+                lambda r, field=field, want=want: r[field] == want,
+                lambda r: r["qid"],
+                lambda r, field=field: r[field],
+            )
         gate(
             "Ledger verification",
             list(enumerate(v)),

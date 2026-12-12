@@ -11,7 +11,12 @@ from withsay.trace import TraceRecorder
 def run():
     rows = []
     with Daemon(tcp=True) as d, d.client(timeout=15) as c:
-        claim = dict(verb="cancelled", object="order", id="ABC-8271", tool="cancel_pending_order")
+        claim = {
+            "verb": "cancelled",
+            "object": "order",
+            "id": "ABC-8271",
+            "tool": "cancel_pending_order",
+        }
         for name, expected in [
             ("success", "VERIFIED"),
             ("absent", "CONTRADICTED"),
@@ -59,14 +64,14 @@ def run():
         cli("restore", wid)
         restored = (target.read_bytes(), control.read_bytes()) == original
         v = json.loads(d.run("verify", "--json", check=True).stdout)
-        result = dict(
-            plan_read_only=unchanged,
-            withheld=withheld,
-            control_preserved=preserved,
-            restored=restored,
-            verified=v["ok"] and not v["failures"] and v["entries"] > 0 and v["unchecked_tail"] == 0,
-            entries=v["entries"],
-        )
+        result = {
+            "plan_read_only": unchanged,
+            "withheld": withheld,
+            "control_preserved": preserved,
+            "restored": restored,
+            "verified": v["ok"] and not v["failures"] and v["entries"] > 0 and v["unchecked_tail"] == 0,
+            "entries": v["entries"],
+        }
         (OUT / "file.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

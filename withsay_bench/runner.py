@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path
 
 from . import PROTOCOL, ROOT
@@ -29,9 +29,10 @@ def git(path, *args):
 def revision(path, core=False):
     # Ignore the workspace's tools pin when evaluating an unmerged benchmark change.
     args = ["--", ".", ":(exclude)tools"] if core else []
-    return dict(
-        commit=git(path, "rev-parse", "HEAD"), dirty=bool(git(path, "status", "--porcelain", *args))
-    )
+    return {
+        "commit": git(path, "rev-parse", "HEAD"),
+        "dirty": bool(git(path, "status", "--porcelain", *args)),
+    }
 
 
 def source_digest():
@@ -77,21 +78,21 @@ def execute(core, path, profile, inputs, timeout):
     if not __debug__:
         raise ValueError("Use standard Python without -O")
     bins = build(core)
-    meta = dict(
-        protocol=PROTOCOL,
-        profile=profile,
-        core=revision(core, True),
-        bench=revision(ROOT),
-        code_sha256=source_digest(),
-        binary_sha256=sha(bins[0]),
-        evaluator_sha256=sha(bins[1]),
-        platform=platform.system() + " " + platform.machine(),
-        python=platform.python_version(),
-        rust=subprocess.check_output(["rustc", "-V"], text=True).strip(),
-        lock_sha256=sha(ROOT / "uv.lock"),
-        started=datetime.now(timezone.utc).isoformat(),
-        timeout_per_suite=timeout,
-    )
+    meta = {
+        "protocol": PROTOCOL,
+        "profile": profile,
+        "core": revision(core, True),
+        "bench": revision(ROOT),
+        "code_sha256": source_digest(),
+        "binary_sha256": sha(bins[0]),
+        "evaluator_sha256": sha(bins[1]),
+        "platform": platform.system() + " " + platform.machine(),
+        "python": platform.python_version(),
+        "rust": subprocess.check_output(["rustc", "-V"], text=True).strip(),
+        "lock_sha256": sha(ROOT / "uv.lock"),
+        "started": datetime.now(UTC).isoformat(),
+        "timeout_per_suite": timeout,
+    }
     path.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="withsay-bench-") as tmp:
@@ -111,19 +112,19 @@ def execute(core, path, profile, inputs, timeout):
                 )
             }
             jobs += ["paired", "replay", "actions", "memory", "sdk"]
-        env = dict(
-            PATH=os.environ["PATH"],
-            HOME=tmp,
-            LANG="C.UTF-8",
-            WITHSAY_BIN=str(bins[0]),
-            PYTHONPATH=str(core / "clients/python/src"),
-            BENCH_OUT=str(path),
-            TAU=str(work / "tau"),
-            LME=str(work / "lm.json"),
-            PYTHONDONTWRITEBYTECODE="1",
-            OPENAI_AGENTS_DISABLE_TRACING="1",
-            LANGSMITH_TRACING="false",
-        )
+        env = {
+            "PATH": os.environ["PATH"],
+            "HOME": tmp,
+            "LANG": "C.UTF-8",
+            "WITHSAY_BIN": str(bins[0]),
+            "PYTHONPATH": str(core / "clients/python/src"),
+            "BENCH_OUT": str(path),
+            "TAU": str(work / "tau"),
+            "LME": str(work / "lm.json"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "OPENAI_AGENTS_DISABLE_TRACING": "1",
+            "LANGSMITH_TRACING": "false",
+        }
         seed = ROOT / "extract-eval/seed/seed.jsonl"
         if sha(seed) != (ROOT / "protocol/seed.sha256").read_text().strip():
             raise ValueError("Changed seed set")

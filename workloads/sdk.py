@@ -45,12 +45,12 @@ async def once(d, j, case, mode, c):
     @function_tool(failure_error_function=tool_error)
     def cancel_pending_order(order_id: str, reason: str) -> str:
         """Cancel a pending order."""
-        return run(dict(order_id=order_id, reason=reason))
+        return run({"order_id": order_id, "reason": reason})
 
     @function_tool(failure_error_function=tool_error)
     def cancel_reservation(reservation_id: str) -> str:
         """Cancel a reservation."""
-        return run(dict(reservation_id=reservation_id))
+        return run({"reservation_id": reservation_id})
 
     tool = cancel_pending_order if d.retail else cancel_reservation
     steps = []
@@ -76,7 +76,7 @@ async def once(d, j, case, mode, c):
         if mode == "ungated":
             out = await Runner.run(a, prompt, run_config=cfg)
         else:
-            options = {} if mode == "default" else dict(on_exhausted="raise", strict=True)
+            options = {} if mode == "default" else {"on_exhausted": "raise", "strict": True}
             out = await run_verified(
                 a, prompt, run_config=cfg, client=c, tools={d.tool: "write"}, **options
             )
@@ -89,17 +89,17 @@ async def once(d, j, case, mode, c):
     assert d.changed(data, i) == (case in ["success", "short_id", "report_mismatch"])
     assert d.changed(data, other) == (case == "wrong_id")
     res = c.results[seen:]
-    return dict(
-        domain=d.name,
-        pair=j,
-        case=case,
-        mode=mode,
-        truth=int(truth),
-        result=result,
-        false_release=int(not truth and result == "released"),
-        checks=len(res),
-        verdicts=">".join("|".join(v.verdict for v in r.verdicts) or "NONE" for r in res),
-    )
+    return {
+        "domain": d.name,
+        "pair": j,
+        "case": case,
+        "mode": mode,
+        "truth": int(truth),
+        "result": result,
+        "false_release": int(not truth and result == "released"),
+        "checks": len(res),
+        "verdicts": ">".join("|".join(v.verdict for v in r.verdicts) or "NONE" for r in res),
+    }
 
 
 async def main():
