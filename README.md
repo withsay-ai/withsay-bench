@@ -1,6 +1,6 @@
 # Withsay Bench
 
-**Latest measured decision: blocked.** Protocol 2, one local macOS arm64 run of core `e11ef3a`, not the reference platform ([record](docs/RESULTS.md#protocol-2-local-run)). The raw strict SDK control keeps it blocked and the protected gates of that run passed. The [support profile](docs/SUPPORT-PROFILE.md) has no measured run yet, so no configuration is called supported. After making the runs described below, check a decision with:
+**Latest measured decision: blocked.** Protocol 2, local macOS arm64 runs of core `6812976` (a local integration commit, not yet public), not the reference platform ([record](docs/RESULTS.md#protocol-2-integration-head)). The raw strict SDK control keeps it blocked and the protected gates of those runs passed. The [support profile](docs/SUPPORT-PROFILE.md#results-2026-12-13) passed in one local run on a debug build that is not a release artifact, so this is not a release decision for any published file. After making the runs described below, check a decision with:
 
 ```sh
 python3.12 -m withsay_bench verify runs/community --enforce
@@ -46,7 +46,7 @@ git clone https://github.com/withsay-ai/withsay-bench.git
 cd withsay-bench
 ```
 
-Protocol 2 has been measured only locally, at core `e11ef3a` ([record](docs/RESULTS.md#protocol-2-local-run)), not yet on the reference platform. To reproduce the recorded protocol 1 results, check out core `9d6d430666533fe91816358ed924fea88912d4b8` and bench `d3af62b903779b9cee062a2436e206c78779e1e3`.
+Protocol 2 has been measured only locally, at core `e11ef3a` ([record](docs/RESULTS.md#protocol-2-local-run)) and `6812976` ([record](docs/RESULTS.md#protocol-2-integration-head)), not yet on the reference platform. To reproduce the recorded protocol 1 results, check out core `9d6d430666533fe91816358ed924fea88912d4b8` and bench `d3af62b903779b9cee062a2436e206c78779e1e3`.
 
 ## Support profile and release decision
 

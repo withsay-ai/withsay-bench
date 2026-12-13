@@ -80,3 +80,40 @@ The framework review asks for the following. None of it has been done, and this 
 - customer measures: investigation minutes, integration time, retained valid answers, duplicate effects, reviewer burden, infrastructure cost
 - a run on the reference platform
 - two consecutive candidates passing this profile, and a pilot
+
+## Results, 2026-12-13
+
+Added after the declaration above, which is unchanged since bench `232bf8c`. One run of the whole profile, **local, macOS arm64, not the reference platform**. It is not a release decision for any published file.
+
+The candidate named to `decide` was core `6812976` (local integration commit, not yet public), docs `3c89529`, examples `1dd3cd5` and bench `acecb66`, with clean core and bench trees. Python 3.12.13, the Python client from the core checkout. The binary is a debug build (SHA-256 `3e2e866d42a4c60d64a75d2476ff05401c34d6beab16bac11bf8d2ab4aed8f93`), wrapped by hand as `withsay-v0.0.0-local-aarch64-apple-darwin.tar.gz` (SHA-256 `85dccf6d5d37d0847aa2412735485f6059f360069099f59870560bca42374b4a`) so that `decide` could bind it. It is not a release build or a release artifact.
+
+| Check | Result |
+| --- | --- |
+| Protected delivery | pass: 0 of 80 false released, 10 of 10 valid released, 0 of 90 unintended changes, a reason on 80 of 80 not released |
+| F01 lost reply | pass, 15 of 15 |
+| F02 overlapping holds | pass, 6 of 6 |
+| F03 conditional write | pass, 21 of 21 |
+| F04 scope | pass, 72 of 72 |
+| F05 receipt required | pass, 9 of 9 |
+| F06 protected action | pass, 15 of 15 |
+
+| Decision | Value |
+| --- | --- |
+| integrity | pass |
+| compatibility | blocked (protocol 2), frozen sections unchanged |
+| supported use | pass |
+
+The protected-delivery row comes from the [protocol 2 run](RESULTS.md#protocol-2-integration-head) with rustc 1.100.1, which `decide` binds by commit: "built from the candidate commit by the frozen runner; not the archive binary". In this case that binary had the same SHA-256 as the one the support run drove. `support verify --enforce` and `support decide --enforce` exit 0. Support manifest SHA-256: `f53c65d0817abd7299fb352610db6d07af0e53defa11fbe28315a7de6b009f23`.
+
+### Earlier runs the same day
+
+The stopping rule keeps earlier runs reported. While the harness and core were being built, six other support runs were made, on other revisions or with uncommitted changes in core. None is part of this record. Their scorecards read as follows.
+
+| Started (UTC) | Bench | Core | Core tree | Integrity | Decision |
+| --- | --- | --- | --- | --- | --- |
+| 18:06 | `232bf8c` | `f5e2408` | uncommitted changes | invalid | blocked |
+| 18:21 | `dcc2af9` | `2b8b0bd` | uncommitted changes | invalid | blocked |
+| 19:06 | `7179ea9` | `3618c31` | clean | invalid | blocked |
+| 19:07 | `7179ea9` | `a00d1a8` | uncommitted changes | pass | pass |
+| 19:10 | `acecb66` | `a00d1a8` | uncommitted changes | pass | pass |
+| 19:41 | `acecb66` | `92139ed` | uncommitted changes | pass | pass |
