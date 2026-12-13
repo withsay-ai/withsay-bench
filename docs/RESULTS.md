@@ -66,16 +66,16 @@ The SHA-256 fingerprints of the two manifests are recorded below for reviewers w
 
 ## Protocol 2: local run
 
-Measured 2026-12-12, local, macOS arm64, rustc 1.100.1, not the reference platform. One full [protocol 2](PROTOCOL.md) run on Python 3.12.13 with no model call. The core checkout is recorded as dirty only because its documentation and example submodule checkouts differ from the pins. `verify` exits 0 and `verify --enforce` exits 2: the decision is **blocked** by the raw strict SDK control, which is unchanged and expected. All four protected gates pass.
+Measured 2026-12-13, local, macOS arm64, rustc 1.100.1, not the reference platform. One full [protocol 2](PROTOCOL.md) run on Python 3.12.13 with no model call. The core checkout is recorded as dirty only because its documentation submodule checkout differs from the pin. `verify` exits 0 and `verify --enforce` exits 2: the decision is **blocked** by the raw strict SDK control, which is unchanged and expected. All four protected gates pass.
 
 Against a protocol 1 run of core `e799510` and bench `72b6ae6` on the same host, the `sdk` rows are identical; `actions`, `historical`, `paired` and `smoke` differ only in witness time; `memory` differs only in hold time and in version-tagged writes, now refused (70 admitted before, 0 now); `audit` gains the two `sdk_protected` roots; and extraction on the seed set moves from 82 true positives, 1 false positive and 11 misses to 83, 0 and 10. `changed_sections` lists `actions`, `audit`, `historical` and `memory` in both runs.
 
 | Field | Value |
 | --- | --- |
-| Run date and host | 2026-12-12; local, macOS arm64, rustc 1.100.1, not the reference platform |
-| Core revision | `b9de6e9` (core integration head before the companion pins) |
-| Bench revision | `f94c2a5` |
-| Manifest SHA-256 | `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
+| Run date and host | 2026-12-13; local, macOS arm64, rustc 1.100.1, not the reference platform |
+| Core revision | `e11ef3a` (after the pre-merge review fixes, before the companion pins) |
+| Bench revision | `37e5759` |
+| Manifest SHA-256 | `ee0b5501176dcdea40d66e21c74a3f8a0f62fa226db77b08a4bc1faf79894d8b` |
 | Decision and checks passed | blocked; 27 of 28 gates, 6,663 of 6,713 checks |
 
 | Check | Passed / total |

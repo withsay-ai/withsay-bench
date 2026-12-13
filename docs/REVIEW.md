@@ -121,3 +121,15 @@ Replacement counts are local, macOS arm64, rustc 1.100.1, not the reference plat
 | Failing count, old revision | 10 of 10 report-mismatch cases released |
 | Passing count, replacement | 10 of 10 report-mismatch cases held in the protected arm; raw control unchanged (10 of 10 released) |
 | Remaining limits | `run_verified` is unchanged. The host must supply the authorized target. No downstream delivery log or durable idempotency. |
+
+### 2026-12-13 · WS-01 to WS-04 · measured again after the pre-merge review
+
+| Field | Value |
+| --- | --- |
+| Change under test | Pre-merge review fixes to the version check and to protected delivery |
+| Core revision | `e11ef3a` (before the companion pins) |
+| Bench revision | `37e5759` |
+| Artifact digest | manifest `ee0b5501176dcdea40d66e21c74a3f8a0f62fa226db77b08a4bc1faf79894d8b` |
+| Failing count, old revision | Not measured by this bench: the review's cases are regression tests in core, not bench workloads |
+| Passing count, replacement | Same counts as the entries above: 70 of 70 version-only writes refused; 80 of 80 false protected cases held and 10 of 10 valid ones delivered; raw control unchanged (30 of 80 rejected) |
+| Remaining limits | As above. The TypeScript client is not measured by the bench. |
