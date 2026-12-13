@@ -7,3 +7,5 @@ __pycache__/
 /runs/
 /.cache/
 .ruff_cache/
+CLAUDE.local.md
+.claude/settings.local.json
