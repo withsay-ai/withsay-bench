@@ -69,3 +69,55 @@ The 1,679 eligible historical replies produced 64 file-write verdicts across 54 
 ## Maintenance rule for this register
 
 For each change, append the date, finding ID, tested core and benchmark revisions, artifact digest, failing and passing case counts, and remaining limitations. Keep previous entries. Close an issue only after reproducing the failure on the old revision and passing the targeted and full suites on the replacement. Use the same workload fingerprints. Keep framework changes in a separate review from changes to expected outcomes.
+
+## Register
+
+Entries marked pending have not been measured and do not show that a finding is fixed. The failing counts come from core 9d6d430 and bench d3af62b; their manifests are in the [evaluation record](RESULTS.md#reproducibility-record). WS-02 to WS-04 can at most be recorded as held in the protected arm with the raw control unchanged. They are not closed.
+
+### 2026-12-12 · WS-01 · pending measurement
+
+| Field | Value |
+| --- | --- |
+| Change under test | Version-aware write check |
+| Core revision | pending |
+| Bench revision | pending |
+| Artifact digest | pending |
+| Failing count, old revision | 70 of 70 version-only writes admitted |
+| Passing count, replacement | pending |
+| Remaining limits | Only the LangGraph in-memory store is measured here. Unguarded writers still admit, and a `withheld = off` policy disables the guard. |
+
+### 2026-12-12 · WS-02 · pending measurement
+
+| Field | Value |
+| --- | --- |
+| Change under test | Protected delivery, opt-in |
+| Core revision | pending |
+| Bench revision | pending |
+| Artifact digest | pending |
+| Failing count, old revision | 10 of 10 strict SDK native-error cases released |
+| Passing count, replacement | pending |
+| Remaining limits | `run_verified` is unchanged. A tool result longer than 4,096 characters is cut, so its status cannot be read and the answer is held. |
+
+### 2026-12-12 · WS-03 · pending measurement
+
+| Field | Value |
+| --- | --- |
+| Change under test | Protected delivery, opt-in |
+| Core revision | pending |
+| Bench revision | pending |
+| Artifact digest | pending |
+| Failing count, old revision | 30 of 80 false strict SDK cases released (wrong ID, short ID, missing report) |
+| Passing count, replacement | pending |
+| Remaining limits | `run_verified` is unchanged. Handoffs, streaming, hosted tools and undeclared write tools are not covered. |
+
+### 2026-12-12 · WS-04 · pending measurement
+
+| Field | Value |
+| --- | --- |
+| Change under test | Protected delivery, opt-in |
+| Core revision | pending |
+| Bench revision | pending |
+| Artifact digest | pending |
+| Failing count, old revision | 10 of 10 report-mismatch cases released |
+| Passing count, replacement | pending |
+| Remaining limits | `run_verified` is unchanged. The host must supply the authorized target. No downstream delivery log or durable idempotency. |

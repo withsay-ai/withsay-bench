@@ -37,7 +37,7 @@ td,th{white-space:nowrap;padding:9px 12px;border-bottom:1px solid #c9d2c9;text-a
 summary{cursor:pointer;font-weight:650;padding:12px 0}details{margin-top:18px}p{max-width:83ch}code{overflow-wrap:anywhere}
 a{color:#105240}footer{border-top:2px solid;margin-top:38px;padding:15px 0;font-size:14px}
 </style><main><header><b>WITHSAY / BENCH</b>""",
-        f"<b>{e(meta['started'][:10])} · {e(card['profile'].upper())} / 01</b></header>",
+        f"<b>{e(meta['started'][:10])} · {e(card['profile'].upper())} / 02</b></header>",
         f'<h1 class="{"bad" if blocked else "good"}">{status}</h1>',
         f"<p><strong>{passed} of {len(gates)} checks fully passed.</strong> Each check has its own denominator. Failures in one workflow cannot be offset by successes elsewhere.</p>",
         f"<p class='eyebrow'>CORE {e(meta['core']['commit'][:12])} · BENCH {e(meta['bench']['commit'][:12])} · {e(meta['elapsed_seconds'])} s</p>",
@@ -95,6 +95,15 @@ a{color:#105240}footer{border-top:2px solid;margin-top:38px;padding:15px 0;font-
         parts.insert(
             -1,
             f"<p>{unresolved} of 480 false claims were unresolved under normalized evidence. A verified-only policy would withhold these. Blocking a statement does not undo an incorrect write.</p>",
+        )
+        protected = card["integration"]["sdk_protected"]
+        parts.insert(
+            -1,
+            "<h2>Protected delivery (opt-in)</h2>"
+            "<p>The same SDK scripts through <code>run_protected</code>, with the requested record as the only "
+            "authorized target. The SDK rows above are the unprotected control. "
+            f"False released <strong>{e(protected['false_releases'])} / 80</strong>. "
+            f"Valid released <strong>{e(protected['true_releases'])} / 10</strong>.</p>",
         )
         m = r["memory"]
 

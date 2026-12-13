@@ -13,6 +13,9 @@ on:
         description: Fail the job on any blocked challenge after saving evidence
         type: boolean
         default: false
+      core_ref:
+        description: Core commit, branch or tag to evaluate (default main)
+        type: string
 
 permissions:
   contents: read
@@ -28,7 +31,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: withsay-ai/withsay
-          ref: 9d6d430666533fe91816358ed924fea88912d4b8
+          ref: ${{ inputs.core_ref || 'main' }}
           path: workspace
           persist-credentials: false
       - name: Get the matching documentation for extraction tests
@@ -37,6 +40,10 @@ jobs:
         with:
           path: workspace/tools
           persist-credentials: false
+      - name: Record the evaluated revisions
+        run: |
+          echo "- Core $(git -C workspace rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Bench $(git -C workspace/tools rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"

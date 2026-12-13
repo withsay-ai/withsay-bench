@@ -8,7 +8,7 @@ Withsay Bench runs real Withsay binaries against controlled failures and public 
 
 ## Run in the full workspace
 
-Use Linux, Git, Python 3.12, Rust 1.95.0 with a native build toolchain, and [uv](https://docs.astral.sh/uv/) for the full profile. The first build downloads dependencies. Allow localhost TCP for the isolated daemons.
+Use Linux, Git, Python 3.12, Rust 1.95.0 with a native build toolchain, and [uv](https://docs.astral.sh/uv/) for the full profile. The full profile of protocol 2 needs a core revision that provides `withsay.protected`. The first build downloads dependencies. Allow localhost TCP for the isolated daemons.
 
 ```sh
 git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
@@ -29,14 +29,15 @@ Open `runs/community/index.html`. Each invocation needs a fresh output directory
 
 ## Run from this repository alone
 
-Clone the two public repositories side by side. The example pins the evaluated framework. Run the same commands above from the benchmark directory. Pass `--core /path/to/withsay` to `run` if your checkout is elsewhere.
+Clone the two public repositories side by side. Run the same commands above from the benchmark directory. Pass `--core /path/to/withsay` to `run` if your checkout is elsewhere.
 
 ```sh
 git clone https://github.com/withsay-ai/withsay.git
-git -C withsay checkout --detach 9d6d430666533fe91816358ed924fea88912d4b8
 git clone https://github.com/withsay-ai/withsay-bench.git
 cd withsay-bench
 ```
+
+The core revision for protocol 2 is pending: it will be pinned here once it has been measured. To reproduce the recorded protocol 1 results, check out core `9d6d430666533fe91816358ed924fea88912d4b8` and bench `d3af62b903779b9cee062a2436e206c78779e1e3`.
 
 ## What each experiment establishes
 
@@ -46,8 +47,9 @@ cd withsay-bench
 | Paired evidence | 174 cancellation anchors × 3 trace conditions | Sensitivity to tool evidence given a structured claim |
 | Controlled actions | 640 episodes × 3 representations | State-based truth against any-success and exact-ID rules |
 | SDK delivery | 90 scripts × 3 policies | Final output returned by a real OpenAI Agents SDK runner with a scripted model |
+| Protected delivery | The same 90 scripts through the opt-in `run_protected` | Host-rendered confirmation for one authorized record, with the SDK delivery row as control |
 | Memory withdrawal | 70 LongMemEval histories in LangGraph | Initial cleanup, recurrence, guarded writes, scope and recovery |
-| Audit | 160 community ledger roots | Integrity checks and unchecked tails, independent of verdict accuracy |
+| Audit | 162 community ledger roots | Integrity checks and unchecked tails, independent of verdict accuracy |
 
 These are custom diagnostics derived from public inputs. They do not constitute official τ-bench or LongMemEval scores. The [extraction study tools](extract-eval/) and [optional live-store tests](live-stores/) remain available independently.
 
@@ -60,4 +62,4 @@ python3.12 -m withsay_bench compare runs/community runs/candidate --fail-on-regr
 
 A completed full run returns 0 even when the decision is `blocked`. Pass `--enforce` to return 2 on a failed challenge. Smoke failures always return 2. A new failing case returns 2 with `--fail-on-regression`. Missing, inconsistent or corrupt evidence returns 1. A successful comparison can still contain pre-existing failures.
 
-[GitHub Actions](.github/workflows/check.yml) runs smoke and unit checks on pushes to main and pull requests. For a complete run choose **Run workflow**, select **full**, and optionally enable **enforce**. The workflow uploads the evidence before evaluating the optional full gate.
+[GitHub Actions](.github/workflows/check.yml) runs smoke and unit checks on pushes to main and pull requests. For a complete run choose **Run workflow**, select **full**, and optionally enable **enforce**. CI evaluates core `main` unless **core_ref** names another revision, and writes both revisions to the job summary. The workflow uploads the evidence before evaluating the optional full gate.
