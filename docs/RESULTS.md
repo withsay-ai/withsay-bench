@@ -73,7 +73,7 @@ Against a protocol 1 run of core `e799510` and bench `72b6ae6` on the same host,
 | Field | Value |
 | --- | --- |
 | Run date and host | 2026-12-12; local, macOS arm64, rustc 1.100.1, not the reference platform |
-| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
 | Bench revision | `f94c2a5` |
 | Manifest SHA-256 | `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Decision and checks passed | blocked; 27 of 28 gates, 6,663 of 6,713 checks |

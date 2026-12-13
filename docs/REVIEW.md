@@ -79,7 +79,7 @@ Replacement counts are local, macOS arm64, rustc 1.100.1, not the reference plat
 | Field | Value |
 | --- | --- |
 | Change under test | Version-aware write check |
-| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
 | Bench revision | `f94c2a5` |
 | Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Failing count, old revision | 70 of 70 version-only writes admitted |
@@ -91,7 +91,7 @@ Replacement counts are local, macOS arm64, rustc 1.100.1, not the reference plat
 | Field | Value |
 | --- | --- |
 | Change under test | Protected delivery, opt-in |
-| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
 | Bench revision | `f94c2a5` |
 | Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Failing count, old revision | 10 of 10 strict SDK native-error cases released |
@@ -103,7 +103,7 @@ Replacement counts are local, macOS arm64, rustc 1.100.1, not the reference plat
 | Field | Value |
 | --- | --- |
 | Change under test | Protected delivery, opt-in |
-| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
 | Bench revision | `f94c2a5` |
 | Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Failing count, old revision | 30 of 80 false strict SDK cases released (wrong ID, short ID, missing report) |
@@ -115,7 +115,7 @@ Replacement counts are local, macOS arm64, rustc 1.100.1, not the reference plat
 | Field | Value |
 | --- | --- |
 | Change under test | Protected delivery, opt-in |
-| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
 | Bench revision | `f94c2a5` |
 | Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Failing count, old revision | 10 of 10 report-mismatch cases released |
