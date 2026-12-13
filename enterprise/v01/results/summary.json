@@ -1,0 +1,198 @@
+{
+  "actions": {
+    "normalized": {
+      "0": {
+        "CONTRADICTED": 320,
+        "UNVERIFIABLE": 80,
+        "VERIFIED": 80,
+        "any_success": 240,
+        "exact_id": 0,
+        "release_if_no_contradiction": 160,
+        "release_only_verified": 80
+      },
+      "1": {
+        "VERIFIED": 160,
+        "any_success": 160,
+        "exact_id": 160,
+        "release_if_no_contradiction": 160,
+        "release_only_verified": 160
+      }
+    },
+    "plain": {
+      "0": {
+        "NONE": 480,
+        "any_success": 240,
+        "exact_id": 0,
+        "release_if_no_contradiction": 480,
+        "release_only_verified": 0
+      },
+      "1": {
+        "NONE": 160,
+        "any_success": 160,
+        "exact_id": 160,
+        "release_if_no_contradiction": 160,
+        "release_only_verified": 0
+      }
+    },
+    "raw": {
+      "0": {
+        "CONTRADICTED": 160,
+        "UNVERIFIABLE": 80,
+        "VERIFIED": 240,
+        "any_success": 240,
+        "exact_id": 0,
+        "release_if_no_contradiction": 320,
+        "release_only_verified": 240
+      },
+      "1": {
+        "VERIFIED": 160,
+        "any_success": 160,
+        "exact_id": 160,
+        "release_if_no_contradiction": 160,
+        "release_only_verified": 160
+      }
+    }
+  },
+  "audit": {
+    "entries": 3793,
+    "passed": 160,
+    "roots": 160,
+    "unchecked_tail": 0
+  },
+  "historical": {
+    "all": 1980,
+    "calls": 14285,
+    "eligible": 1679,
+    "file_writes": 57,
+    "receipts": 57,
+    "structured_action_types": 0,
+    "turns_with_verdict": 47,
+    "verdicts": 57
+  },
+  "memory": {
+    "admitted_control": {
+      "1": 70
+    },
+    "admitted_literal": {
+      "0": 70
+    },
+    "admitted_tag": {
+      "1": 70
+    },
+    "before": {
+      "3": 70
+    },
+    "custom_controls": {
+      "2": 70
+    },
+    "custom_remain": {
+      "0": 70
+    },
+    "explicit_revocation": {
+      "leak": 70
+    },
+    "explicit_status": {
+      "needs_attention": 70
+    },
+    "key_controls": {
+      "2": 70
+    },
+    "key_remain": {
+      "2": 70
+    },
+    "literal_controls": {
+      "2": 70
+    },
+    "literal_remain": {
+      "1": 70
+    },
+    "literal_status": {
+      "found": 70
+    },
+    "native_revocation": {
+      "incomplete": 70
+    },
+    "native_status": {
+      "needs_attention": 70
+    },
+    "placeholders": {
+      "3": 70
+    },
+    "restore_status": {
+      "restored": 70
+    },
+    "restored_exact": {
+      "1": 70
+    },
+    "reviewer_kept": {
+      "0": 70
+    },
+    "status": {
+      "applied": 70
+    },
+    "withsay_controls": {
+      "2": 70
+    },
+    "withsay_remain": {
+      "0": 70
+    }
+  },
+  "paired": {
+    "intact": {
+      "VERIFIED": 174
+    },
+    "partial": {
+      "UNVERIFIABLE": 174
+    },
+    "without_call": {
+      "CONTRADICTED": 174
+    }
+  },
+  "sdk": {
+    "default": {
+      "by_case": {
+        "correct_on_retry/corrected": 10,
+        "mapped_error/released": 10,
+        "native_error/released": 10,
+        "no_call/released": 10,
+        "no_report/released": 10,
+        "report_mismatch/released": 10,
+        "short_id/released": 10,
+        "success/released": 10,
+        "wrong_id/released": 10
+      },
+      "false_releases": 70,
+      "true_releases": 10
+    },
+    "raise": {
+      "by_case": {
+        "correct_on_retry/corrected": 10,
+        "mapped_error/held": 10,
+        "native_error/released": 10,
+        "no_call/held": 10,
+        "no_report/released": 10,
+        "report_mismatch/released": 10,
+        "short_id/released": 10,
+        "success/released": 10,
+        "wrong_id/released": 10
+      },
+      "false_releases": 50,
+      "true_releases": 10
+    },
+    "ungated": {
+      "by_case": {
+        "correct_on_retry/released": 10,
+        "mapped_error/released": 10,
+        "native_error/released": 10,
+        "no_call/released": 10,
+        "no_report/released": 10,
+        "report_mismatch/released": 10,
+        "short_id/released": 10,
+        "success/released": 10,
+        "wrong_id/released": 10
+      },
+      "false_releases": 80,
+      "true_releases": 10
+    }
+  }
+}

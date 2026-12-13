@@ -1,0 +1,143 @@
+{
+ "schema": "withsay-bench-budgets/1",
+ "status": "provisional",
+ "note": "Each budget is the value measured in one run on the machine named below, on a machine that may have been shared with other jobs (see load_average in measured_on). They are not promises to anyone and not limits a release has agreed to. A release runner replaces them.",
+ "margin_percent": 100,
+ "floor_ms": 2,
+ "measured_on": {
+  "machine": {
+   "os": "Darwin",
+   "os_release": "27.2.0",
+   "arch": "arm64",
+   "cpu": "Apple M5",
+   "logical_cores": 10,
+   "memory_bytes": 17179869184,
+   "python": "3.13.11",
+   "summary": "Apple M5, 10 logical cores, 16 GiB memory, Darwin 27.2.0 arm64, Python 3.13.11"
+  },
+  "binary": {
+   "path": "target/withsay-wave3/withsay",
+   "version_line": "withsay 0.1.0",
+   "sha256": "a6532cb2c9bbe27720d3002a7c3056e3b46c25a9db1824d2036dbccc26c7d934"
+  },
+  "load_average_at_start": [
+   6.73,
+   7.3,
+   8.44
+  ],
+  "load_average_at_end": [
+   9.47,
+   5.86,
+   5.43
+  ],
+  "method": "one request at a time; wall time per request or per process; warm-up samples discarded; nearest-rank percentiles",
+  "ledgers": {
+   "label": "synthetic-seed",
+   "sets": {
+    "1000": {
+     "root": "p1000",
+     "receipts": 1000,
+     "bytes": 3721521
+    },
+    "10000": {
+     "root": "p10000",
+     "receipts": 10000,
+     "bytes": 36615888
+    },
+    "100000": {
+     "root": "p100000",
+     "receipts": 100000,
+     "bytes": 367217362
+    }
+   },
+   "stopped": null
+  }
+ },
+ "workloads": {
+  "witness_short": {
+   "status": "provisional",
+   "n": 200,
+   "p95_ms": 11.808,
+   "p99_ms": 12.87,
+   "p50_ms": 10.541
+  },
+  "witness_long": {
+   "status": "provisional",
+   "n": 100,
+   "p95_ms": 210.224,
+   "p99_ms": 251.925,
+   "p50_ms": 52.232
+  },
+  "witness_multi_claim": {
+   "status": "provisional",
+   "n": 30,
+   "p95_ms": 178.091,
+   "p99_ms": 178.451,
+   "p50_ms": 155.345
+  },
+  "scan": {
+   "status": "provisional",
+   "n": 300,
+   "p95_ms": 23.076,
+   "p99_ms": 25.697,
+   "p50_ms": 15.768
+  },
+  "unlearn_plan": {
+   "status": "provisional",
+   "n": 40,
+   "p95_ms": 56.959,
+   "p99_ms": 65.344,
+   "p50_ms": 34.392
+  },
+  "unlearn_apply": {
+   "status": "provisional",
+   "n": 40,
+   "p95_ms": 160.82,
+   "p99_ms": 173.027,
+   "p50_ms": 143.296
+  },
+  "verify_1k": {
+   "status": "provisional",
+   "n": 20,
+   "p95_ms": 361.457,
+   "p99_ms": 365.338,
+   "p50_ms": 356.222
+  },
+  "lineage_1k": {
+   "status": "provisional",
+   "n": 20,
+   "p95_ms": 415.329,
+   "p99_ms": 422.434,
+   "p50_ms": 405.304
+  },
+  "verify_10k": {
+   "status": "provisional",
+   "n": 10,
+   "p95_ms": 6020.882,
+   "p99_ms": 6020.882,
+   "p50_ms": 5482.146
+  },
+  "lineage_10k": {
+   "status": "provisional",
+   "n": 10,
+   "p95_ms": 11342.927,
+   "p99_ms": 11342.927,
+   "p50_ms": 6260.615
+  },
+  "verify_100k": {
+   "status": "provisional",
+   "n": 3,
+   "p95_ms": 250200.415,
+   "p99_ms": 250200.415,
+   "p50_ms": 240416.612
+  },
+  "lineage_100k": {
+   "status": "provisional",
+   "n": 3,
+   "p95_ms": 279741.892,
+   "p99_ms": 279741.892,
+   "p50_ms": 250720.866
+  }
+ },
+ "not_measured": {}
+}

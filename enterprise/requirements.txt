@@ -1,0 +1,13 @@
+# The six v0.1 pins (bench/v01/requirements.txt).
+langgraph==1.3.3
+langgraph-checkpoint==4.3.2
+langchain-core==1.9.4
+openai-agents==0.27.0
+openai==3.68.0
+socksio==1.0.0
+# The harness.
+langgraph-checkpoint-sqlite==3.2.0
+psycopg[binary]==3.3.10
+pytest==9.2.0
+# Tests only: cross-checks stats.py.
+scipy==1.18.1

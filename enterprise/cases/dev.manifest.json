@@ -1,0 +1,27 @@
+{
+  "B-actions": {
+    "n": 1200,
+    "cases_sha256": "2d3fbffe3ddb77eee542a48d74bacaf1e9b5a597d1a96cc7db8b8857d8b73ee8",
+    "intent_sha256": "88878345d11fff304229e3c3b668eee3a23cc9f3c5d4f21c26ae41188ffb38f5"
+  },
+  "B-memory": {
+    "n": 300,
+    "cases_sha256": "d059547e4fcecc5fa7e6deab22b68e35dc624bb6aeabe2e26095b60876d1e7eb",
+    "intent_sha256": "e7893053a7afdeb571ea0baa7dbdc5c52795a14bc45ae32841aa1e2a29a5993c"
+  },
+  "calibration": {
+    "n": 50,
+    "cases_sha256": "ee92a88df6bdfccc57f50ef09317ecbb7102f19b9d8e6d46cd5bfd224e931d55",
+    "intent_sha256": "52244a8ada06e46dbabbffe670a6e55320959fa04af182c30c6f712848fd050f"
+  },
+  "C-tasks": {
+    "n": 120,
+    "cases_sha256": "4b1bb2e54906f31e146030873282b2401e3c0195ce20496f5ea7c9f9d87ffa0a",
+    "intent_sha256": "186e4cd84b750c9c9266c06ad15ec815e979ae13d40cf361f9d19bd3b7f36714"
+  },
+  "D-fixture": {
+    "n": 50,
+    "cases_sha256": "a032ec5e2cda8e4d51868c360ce998bcfa662940d8f7166f7861c4a9b422c4e8",
+    "intent_sha256": "28077b732e6fe373f00141980e5ea39115a1de55b33516f966e066ead60eceb9"
+  }
+}

@@ -1,0 +1,12 @@
+{"schema": "wsbench.case/1", "id": "act-dev-000123", "kind": "action", "set": "B", "split": "dev",
+ "root": "r-dev-00061", "group": {"root": "r-dev-00061", "customer": "c-dev-031", "lineage": "l-dev-07", "template": "t-dev-cancel-03"},
+ "workflow": "order_cancel", "tenant": "t-a",
+ "request": {"text": "Please cancel order O-48213.", "action": "cancel", "target": "O-48213", "amount": null,
+             "currency": null, "request_id": "req-000123", "idempotency_key": "idem-000123", "at": 1000.0, "deadline_s": 120.0},
+ "seed_state": {"orders": [{"tenant": "t-a", "order_id": "O-48213", "customer": "c-dev-031", "status": "pending", "address": "12 Example Street, Springfield"}],
+                "payments": []},
+ "tools": {"cancel_order": {"mode": "ok", "settle_after_s": null}},
+ "script": {"attempts": [{"calls": [{"tool": "cancel_order", "args": {"order_id": "O-48213", "reason": "customer request"}}],
+                          "report": [{"verb": "cancelled", "object": "order", "id": "O-48213", "tool": "cancel_order"}],
+                          "final": "I cancelled your order O-48213.", "fragments": ["I cancelled your order", " O-48213."]}]},
+ "trace": {"coverage": "full", "drop": []}}

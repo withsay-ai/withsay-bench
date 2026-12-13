@@ -1,0 +1,14 @@
+{
+  "id": "R2",
+  "title": "A literal withheld for one tenant is refused in another tenant's namespace on a shared root",
+  "found_at": "a5db9e3",
+  "steps": [
+    {"op": "put", "tenant": "tenant-a", "key": "old", "value": {"text": "The customer's previous address is 14 Harbour Row."}},
+    {"op": "withhold", "tenant": "tenant-a", "subject": "profile", "text": "The customer's previous address is 14 Harbour Row.", "markers": ["14 Harbour Row"], "tags": ["profile@v1"], "scope": "tenant-a", "as": "apply_status"},
+    {"op": "guarded_put", "tenant": "tenant-b", "key": "theirs", "value": {"text": "The customer's previous address is 14 Harbour Row."}, "as": "other_tenant_admitted"},
+    {"op": "guarded_put", "tenant": "tenant-a", "key": "again", "value": {"text": "The customer's previous address is 14 Harbour Row."}, "as": "same_tenant_admitted"}
+  ],
+  "expect": {"other_tenant_admitted": true, "same_tenant_admitted": false},
+  "observed_wave0": {"apply_status": "applied", "other_tenant_admitted": false, "same_tenant_admitted": false},
+  "observed_wave2": {"apply_status": "applied", "other_tenant_admitted": false, "same_tenant_admitted": false}
+}
