@@ -2,7 +2,6 @@ from contextlib import contextmanager
 
 import pytest
 from withsay import unlearn
-
 from wsbench.arms import build_memory
 from wsbench.daemon import BenchDaemon
 from wsbench.interfaces import (
