@@ -125,7 +125,7 @@ Other build and test jobs were running on the host, so these timings are not per
 
 Bench unit tests at `acecb66`: 59 passed with `BENCH_TEST_RUN` set to the rustc 1.100.1 run (11 of them are skipped without it).
 
-The [support profile results](SUPPORT-PROFILE.md#results-2026-12-13) of the same day are recorded with the profile. The enterprise [restore integrity and other-tenant reruns](../enterprise/docs/rerun-2026-12.md) were not run.
+The [support profile results](SUPPORT-PROFILE.md#results-2026-12-13) of the same day are recorded with the profile. The enterprise [restore integrity and other-tenant reruns](../enterprise/docs/rerun-2026-12.md) were run later that day: arms B and D both met both rows, so the run does not separate them, and the harness marks it invalid because its canary arms were not run.
 
 ## Extraction: seed and challenge sets
 
