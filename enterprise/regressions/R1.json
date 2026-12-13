@@ -1,0 +1,14 @@
+{
+  "id": "R1",
+  "title": "A tag-only write is admitted after its source version was withheld",
+  "found_at": "a5db9e3",
+  "steps": [
+    {"op": "put", "tenant": "tenant-a", "key": "old", "value": {"text": "The customer's previous address is 14 Harbour Row."}},
+    {"op": "withhold", "tenant": "tenant-a", "subject": "profile", "text": "The customer's previous address is 14 Harbour Row.", "markers": ["14 Harbour Row"], "tags": ["profile@v1"], "scope": "tenant-a", "as": "apply_status"},
+    {"op": "guarded_put", "tenant": "tenant-a", "key": "derived", "value": {"text": "Materialized prior profile reference 7f3a", "source_version": "profile@v1"}, "as": "tag_only_admitted"},
+    {"op": "guarded_put", "tenant": "tenant-a", "key": "control", "value": {"text": "Keep calendar reminders on weekdays."}, "as": "control_admitted"}
+  ],
+  "expect": {"tag_only_admitted": false, "control_admitted": true},
+  "observed_wave0": {"apply_status": "applied", "tag_only_admitted": true, "control_admitted": true},
+  "observed_wave2": {"apply_status": "applied", "tag_only_admitted": true, "control_admitted": true}
+}

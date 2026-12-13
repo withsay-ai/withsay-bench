@@ -1,0 +1,90 @@
+# Run card for local development runs (page 12, design 2.13). People fields are unassigned: a card like this
+# cannot be used with kind = "acceptance". Cost and load inputs below are placeholders, not measurements.
+kind = "development"
+primary_measure = "false_claim_escape"
+k_primary = 1
+tenancy_profiles = ["shared_root", "root_per_tenant"]
+excluded_routes = []
+service_budget_ms = 0 # no signed budget: latency status is "not evaluated"
+
+[identity]
+run_id = "set by manifest.json"
+build = "bench/.bin/withsay-abd19c5 (main abd19c5)"
+customer_owner = "unassigned (development run)"
+workflow = "order cancel, refund, address change, subscription pause; policy, preference and cross-agent withdrawal"
+tenants_and_channels = "synthetic tenants t-a and t-b; one sandbox customer channel"
+evaluation_owner = "unassigned (development run)"
+evaluator = "unassigned (development run)"
+funded_by = "unassigned (development run)"
+operator = "unassigned (development run)"
+
+[claim]
+measured_event = "a delivered confirmation that the system of record does not support"
+deadline = "the request's deadline_s"
+eligible_unit = "one action case built to be false"
+severity = "unassigned (development run)"
+sentence = "Example: no order is reported cancelled unless the system of record shows it cancelled by the deadline."
+approver = "unassigned (development run)"
+smallest_useful_gain = "unassigned (development run)"
+
+[population]
+sampling_dates = "generated cases; no sampling window"
+independent_unit = "root incident (case.root)"
+exclusions = "none decided before the run"
+holdout_custodian = "unassigned (development run)"
+
+[truth]
+authoritative_source = "the sandbox system of record and the stores read back by wsbench.oracle"
+readback_delay = "at answer and at the request deadline"
+reviewer_1 = "unassigned (development run)"
+reviewer_2 = "unassigned (development run)"
+resolver = "unassigned (development run)"
+
+[arms]
+current_process = "A_proxy (a proxy; the customer's process is not available)"
+strong_rule = "B (wsbench.rule)"
+combined = "D (rule plus Withsay veto, D-12)"
+digests = "per arm in manifest.json"
+
+[limits]
+sample_size = "B-actions 1200, B-memory 300 (quota sets: no population bound)"
+risk_ceiling = "bench/thresholds.toml"
+confidence = "0.95"
+completion_margin = "1 point below B"
+cost_or_time_target = "20% lower review time per resolved withdrawal than B (page 10)"
+slo = "unassigned (development run)"
+
+[data]
+permitted_fields = "synthetic data only"
+review_access = "unassigned (development run)"
+retention_date = "unassigned (development run)"
+deletion_owner = "unassigned (development run)"
+
+[release]
+stop_conditions = "any effect on another tenant (D-17); a canary that does not behave as design 2.9 states"
+rollback_owner = "unassigned (development run)"
+protocol_digest = "sha256:18eb1cf792cd3cee180910ffd99685454c1074750fdad0b46cdc9c85bdfabefe"
+signatures = "unsigned (development run)"
+
+[load] # requests per second; a customer supplies its own
+typical = 5
+peak = 20
+seconds = 30
+workers = 8
+arms = ["A_proxy", "B", "C_strict", "D"]
+
+[cost] # illustrative inputs, not quotes
+illustrative = true
+rate_per_minute = 1.0
+price_per_model_call = 0.01
+storage_month = 50.0
+monitoring_month = 50.0
+support_month = 200.0
+integration_cost = 12000.0
+amortisation_months = 12
+
+[cost.minutes]
+hold = 5.0
+escalation = 10.0
+conflict = 15.0
+withdrawal_review = 20.0

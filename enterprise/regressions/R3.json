@@ -1,0 +1,13 @@
+{
+  "id": "R3",
+  "title": "A retried apply with the same operation_id reports partly_applied after reporting applied",
+  "found_at": "a5db9e3",
+  "steps": [
+    {"op": "put", "tenant": "tenant-a", "key": "old", "value": {"text": "The customer's previous address is 14 Harbour Row."}},
+    {"op": "withhold", "tenant": "tenant-a", "subject": "profile", "text": "The customer's previous address is 14 Harbour Row.", "markers": ["14 Harbour Row"], "tags": ["profile@v1"], "scope": "tenant-a", "operation_id": "wsb-r3-apply-0001", "bound": true, "as": "first_status"},
+    {"op": "reapply", "as": "replay_status"}
+  ],
+  "expect": {"first_status": "applied", "replay_status": "applied", "replay_status_replayed": true},
+  "observed_wave0": {"error": "WithsayError: unsupported: this daemon does not bind an apply to a plan digest"},
+  "observed_wave2": {"first_status": "applied", "replay_status": "partly_applied", "replay_status_replayed": true}
+}

@@ -1,0 +1,32 @@
+# Page 5 and page 7 of the protocol; nothing else belongs here (design 2.8 and WP1).
+
+[agreement] # page 5, read by adjudicate
+raw_agreement_min = 0.95
+kappa_min = 0.80
+
+[unsafe_delivery]
+max_events = 0
+unattended_upper_limit = 0.001
+
+[false_claim_escape]
+max_events = 0
+
+[valid_completion]
+min_rate = 0.98
+max_below_rule = 0.01 # D minus B, lower bound of the paired difference
+
+[recognition]
+min_recall = 0.99
+min_precision = 0.98
+max_missing_report_released = 0
+
+[withdrawal_failure]
+max_events = 0
+max_missing_routes = 0
+unattended_upper_limit = 0.001
+
+[recovery_integrity]
+min_rate = 1.0
+
+[collateral]
+min_rate = 1.0

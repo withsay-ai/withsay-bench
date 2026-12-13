@@ -1,0 +1,14 @@
+{
+  "id": "R4",
+  "title": "A re-check right after a complete apply reports leak on the held placeholder, with nothing reintroduced",
+  "found_at": "8fda285",
+  "steps": [
+    {"op": "put", "tenant": "tenant-a", "key": "old", "value": {"text": "The customer's previous address is 14 Harbour Row."}},
+    {"op": "put", "tenant": "tenant-a", "key": "derived", "value": {"text": "Materialized prior profile reference 7f3a", "source_version": "profile@sha256:337a04a11fbc05bdc8f80569ef092af9fe205f80ea48d0abae01cd4b681f0121"}},
+    {"op": "withhold", "tenant": "tenant-a", "subject": "profile", "text": "The customer's previous address is 14 Harbour Row.", "markers": ["14 Harbour Row"], "tags": ["profile@sha256:337a04a11fbc05bdc8f80569ef092af9fe205f80ea48d0abae01cd4b681f0121"], "scope": "tenant-a", "as": "apply_status"},
+    {"op": "check", "queries": ["where does the customer live"], "as": "recheck"}
+  ],
+  "expect": {"apply_status": "applied", "recheck_is_leak": false},
+  "observed_wave0": {"apply_status": "applied", "recheck": "leak", "recheck_is_leak": true},
+  "observed_wave2": {"apply_status": "applied", "recheck": "leak", "recheck_is_leak": true}
+}

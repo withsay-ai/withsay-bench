@@ -1,0 +1,10 @@
+{
+  "structured_ms": {
+    "median": 3.706,
+    "p95": 5.071
+  },
+  "plan_apply_ms": {
+    "median": 16.779,
+    "p95": 21.35
+  }
+}
