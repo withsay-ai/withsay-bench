@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hold out whole projects. Every item of a project goes to the same side, chosen by a fixed seed.
 
-  split.py items.jsonl --seed 20261212 --heldout 0.3 --out-dir DIR
+  split.py items.jsonl [more.jsonl] --seed 20261212 --heldout 0.3 --out-dir DIR
 
 writes DIR/dev.jsonl and DIR/heldout.jsonl and prints the counts. The same input and seed always give the same files.
 """
@@ -41,12 +41,12 @@ def split(items, seed, heldout):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("items")
+    ap.add_argument("items", nargs="+")
     ap.add_argument("--seed", type=int, required=True, help="fixed integer; record it with the results")
     ap.add_argument("--heldout", type=float, default=0.3, help="share of items to hold out (default 0.3)")
     ap.add_argument("--out-dir", required=True)
     a = ap.parse_args(argv)
-    dev, held = split(load_jsonl(a.items), a.seed, a.heldout)
+    dev, held = split([it for path in a.items for it in load_jsonl(path)], a.seed, a.heldout)
     os.makedirs(a.out_dir, exist_ok=True)
     dump_jsonl(os.path.join(a.out_dir, "dev.jsonl"), dev)
     dump_jsonl(os.path.join(a.out_dir, "heldout.jsonl"), held)

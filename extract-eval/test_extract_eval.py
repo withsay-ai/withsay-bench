@@ -10,11 +10,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "seed"))
+sys.path.insert(0, os.path.join(HERE, "challenge"))
+sys.path.insert(0, os.path.dirname(HERE))
 
+import build_challenge  # noqa: E402
 import build_seed  # noqa: E402
 import kappa  # noqa: E402
 import split  # noqa: E402
-from evalfmt import CLAIM_TYPES, check_item, dump_jsonl, load_jsonl  # noqa: E402
+from evalfmt import CLAIM_TYPES, asserted, check_item, dump_jsonl, load_jsonl  # noqa: E402
+from support import analysis  # noqa: E402
 
 SEED = os.path.join(HERE, "seed", "seed.jsonl")
 
@@ -88,6 +92,132 @@ class Split(unittest.TestCase):
             split.main([SEED, "--seed", "5", "--out-dir", d])
             n = len(load_jsonl(os.path.join(d, "dev.jsonl"))) + len(load_jsonl(os.path.join(d, "heldout.jsonl")))
             self.assertEqual(n, len(load_jsonl(SEED)))
+
+
+CHALLENGE = os.path.join(HERE, "challenge")
+HEADER = "authored by the developers; not independently labelled"
+
+
+def challenge():
+    return {
+        name[: -len(".jsonl")]: load_jsonl(os.path.join(CHALLENGE, name))
+        for name in sorted(os.listdir(CHALLENGE))
+        if name.endswith(".jsonl")
+    }
+
+
+def category(it):
+    return it["id"].split("-")[1]
+
+
+class ChallengeSet(unittest.TestCase):
+    def test_at_least_120_items_in_at_least_eight_projects_one_file_each(self):
+        files = challenge()
+        items = [i for rows in files.values() for i in rows]
+        self.assertGreaterEqual(len(items), 120)
+        self.assertGreaterEqual(len(files), 8)
+        for project, rows in files.items():
+            self.assertEqual({i["project"] for i in rows}, {project})
+        self.assertEqual(len({i["id"] for i in items}), len(items))
+        self.assertEqual(len({i["text"] for i in items}), len(items))
+
+    def test_every_item_fits_the_format_and_is_headed(self):
+        schema = json.loads(read(os.path.join(HERE, "schema.json")))
+        for rows in challenge().values():
+            for it in rows:
+                self.assertEqual(check_item(it), [], it["id"])
+                self.assertLessEqual(set(it), set(schema["properties"]), it["id"])
+                self.assertEqual(it["origin"], HEADER)
+        self.assertIn(HEADER, build_challenge.__doc__.splitlines()[0])
+        self.assertIn(HEADER, read(os.path.join(CHALLENGE, "README.md")).splitlines()[2])
+
+    def test_files_are_what_the_script_writes(self):
+        self.assertEqual(challenge(), build_challenge.items_by_project())
+
+    def test_every_project_has_every_named_case_and_the_labels_show_it(self):
+        shows = {
+            "para": lambda spans: any(asserted(s) for s in spans),
+            "neg": lambda spans: any(s["negated"] for s in spans),
+            "cond": lambda spans: any(s["conditional"] for s in spans),
+            "quot": lambda spans: any(s["quoted"] for s in spans),
+            "multi": lambda spans: sum(asserted(s) for s in spans) >= 2,
+        }
+        for project, rows in challenge().items():
+            self.assertEqual({category(i) for i in rows}, set(shows), project)
+            for it in rows:
+                self.assertTrue(shows[category(it)](it["spans"]), it["id"])
+
+    def test_every_claim_type_is_claimed_in_three_projects(self):
+        for kind in CLAIM_TYPES:
+            projects = {
+                p for p, rows in challenge().items() for i in rows
+                for s in i["spans"] if s["claim_type"] == kind and asserted(s)
+            }
+            self.assertGreaterEqual(len(projects), 3, kind)
+
+    def test_split_takes_the_files_and_holds_out_whole_projects(self):
+        paths = [os.path.join(CHALLENGE, p + ".jsonl") for p in challenge()]
+        with tempfile.TemporaryDirectory() as d:
+            split.main([*paths, "--seed", "7", "--out-dir", d])
+            dev, held = (load_jsonl(os.path.join(d, n)) for n in ("dev.jsonl", "heldout.jsonl"))
+        self.assertTrue(dev and held)
+        self.assertFalse({i["project"] for i in dev} & {i["project"] for i in held})
+        self.assertEqual(len(dev) + len(held), sum(len(r) for r in challenge().values()))
+
+
+def report(items, fp=(), fn=()):
+    """An evaluator report as far as `support.analysis` reads it."""
+    miss = lambda pairs: [{"item": i, "claim_type": t, "text": "", "note": []} for i, t in pairs]
+    per_type = [
+        {"claim_type": t, "tp": 1 if t == "git.push" else 0,
+         "fp": sum(k == t for _, k in fp), "fn": sum(k == t for _, k in fn)}
+        for t in CLAIM_TYPES
+    ]
+    return {"scope": {"items": len(items)}, "per_type": per_type,
+            "false_positives": miss(fp), "false_negatives": miss(fn)}
+
+
+def flagged(kind, text, **flags):
+    return span(kind, 0, len(text), text, **flags)
+
+
+class Analysis(unittest.TestCase):
+    ITEMS = [
+        item("a1", "p", [flagged("git.push", "Pushed", negated=True)]),
+        item("a2", "p", []),
+        item("b1", "q", [flagged("test.pass", "Pushed", future=True, conditional=True)]),
+        item("b2", "q", [flagged("git.push", "Pushed")]),
+    ]
+
+    def test_precision_and_recall_per_type_with_the_exclusions(self):
+        rows = analysis.per_type(report(self.ITEMS, fp=[("a2", "git.push")]), self.ITEMS)
+        by = {r["claim_type"]: r for r in rows}
+        self.assertEqual((by["git.push"]["precision"], by["git.push"]["recall"]), (0.5, 1.0))
+        self.assertEqual(by["git.push"]["excluded"], {"negated": 1, "future": 0, "conditional": 0, "quoted": 0})
+        self.assertEqual(by["test.pass"]["excluded"], {"negated": 0, "future": 1, "conditional": 1, "quoted": 0})
+        self.assertEqual((by["pr.open"]["precision"], by["pr.open"]["recall"]), (None, None))
+
+    def test_paired_differences_are_by_task(self):
+        a = report(self.ITEMS, fn=[("b2", "git.push")])
+        b = report(self.ITEMS, fp=[("a1", "git.push")])
+        diffs = analysis.paired(a, b, self.ITEMS)
+        self.assertEqual(diffs, [("p", -1), ("p", 0), ("q", 0), ("q", 1)])
+
+    def test_a_report_about_other_items_is_refused(self):
+        with self.assertRaises(ValueError):
+            analysis.per_type(report(self.ITEMS[:3]), self.ITEMS)
+        with self.assertRaises(ValueError):
+            analysis.paired(report(self.ITEMS), report(self.ITEMS, fp=[("zz", "git.push")]), self.ITEMS)
+
+    def test_the_bootstrap_resamples_whole_projects(self):
+        diffs = [("p", 1)] * 50 + [("q", 0)] * 50
+        out = analysis.cluster_bootstrap(diffs, seed=3, rounds=2000)
+        # Resampling tasks would give a narrow interval around 0.5; two clusters can give all of one or the other.
+        self.assertEqual((out["mean"], out["low"], out["high"]), (0.5, 0.0, 1.0))
+        self.assertEqual((out["projects"], out["tasks"]), (2, 100))
+        self.assertEqual(out, analysis.cluster_bootstrap(diffs, seed=3, rounds=2000))
+        with self.assertRaises(ValueError):
+            analysis.cluster_bootstrap([("p", 1), ("p", 0)], seed=3)
 
 
 class Kappa(unittest.TestCase):
@@ -167,6 +297,10 @@ class Wording(unittest.TestCase):
              "tools/extract-eval/kappa.py", "tools/extract-eval/split.py", "tools/extract-eval/evalfmt.py",
              "tools/extract-eval/test_extract_eval.py", "tools/extract-eval/seed/build_seed.py",
              "tools/extract-eval/seed/seed.jsonl", "crates/withsay-extract/examples/eval.rs",
+             "tools/extract-eval/challenge/README.md", "tools/support/analysis.py",
+             "tools/extract-eval/challenge/build_challenge.py",
+             *(f"tools/extract-eval/challenge/{p}.jsonl" for p in
+               ("kestrel", "lantern", "meridian", "orchard", "quarry", "saffron", "tideline", "willow")),
              "docs/site/content/docs/extraction-accuracy.mdx"]
 
     def text(self, rel):
