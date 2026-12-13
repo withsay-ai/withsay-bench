@@ -32,7 +32,7 @@ class Community(unittest.TestCase):
             w.writerows(rows)
 
     def test_cannot_drop_episodes(self):
-        for name in ["historical", "sdk", "memory", "paired", "actions", "audit"]:
+        for name in ["historical", "sdk", "sdk_protected", "memory", "paired", "actions", "audit"]:
             with self.subTest(name=name):
                 path = self.path / (name + ".csv")
                 before = path.read_bytes()
@@ -49,6 +49,20 @@ class Community(unittest.TestCase):
     def test_sdk_inconsistent_release(self):
         self.change("sdk", lambda rows: rows[0].update(false_release="1"))
         with self.assertRaisesRegex(ValueError, "SDK"):
+            score(self.path, "full")
+
+    def test_protected_false_release(self):
+        def release(rows):
+            row = next(r for r in rows if r["truth"] == "0")
+            row.update(result="released", false_release="1")
+
+        self.change("sdk_protected", release)
+        failed = [x["gate"] for x in score(self.path, "full")["failures"]]
+        self.assertIn("Reject false confirmations · protected SDK", failed)
+
+    def test_protected_inconsistent_release(self):
+        self.change("sdk_protected", lambda rows: rows[0].update(false_release="1"))
+        with self.assertRaisesRegex(ValueError, "protected SDK"):
             score(self.path, "full")
 
     def test_reorder_observations(self):

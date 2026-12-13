@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
@@ -167,6 +168,33 @@ class Integrity(Local):
         row = {"domain": "retail", "case": "success", "pair": "1", "mode": "raise", "truth": "0"}
         with self.assertRaisesRegex(ValueError, "changed"):
             check_keys("sdk", [row])
+
+    def test_protected_cohort(self):
+        cases = [
+            "success",
+            "no_call",
+            "native_error",
+            "mapped_error",
+            "wrong_id",
+            "short_id",
+            "no_report",
+            "report_mismatch",
+            "correct_on_retry",
+        ]
+        rows = [
+            {
+                "domain": d,
+                "pair": str(j),
+                "case": c,
+                "mode": "protected",
+                "truth": str(int(c == "success")),
+            }
+            for d, j, c in product(("airline", "retail"), range(5), cases)
+        ]
+        check_keys("sdk_protected", rows)
+        for changed in (rows[1:], [{**rows[0], "truth": "0"}, *rows[1:]]):
+            with self.assertRaisesRegex(ValueError, "changed"):
+                check_keys("sdk_protected", changed)
 
     def test_timing(self):
         self.assertEqual(timings([{"ms": "1"}, {"ms": "3"}], "ms"), {"median": 2, "p95": 2.9, "n": 2})

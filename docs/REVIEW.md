@@ -69,3 +69,67 @@ The 1,679 eligible historical replies produced 64 file-write verdicts across 54 
 ## Maintenance rule for this register
 
 For each change, append the date, finding ID, tested core and benchmark revisions, artifact digest, failing and passing case counts, and remaining limitations. Keep previous entries. Close an issue only after reproducing the failure on the old revision and passing the targeted and full suites on the replacement. Use the same workload fingerprints. Keep framework changes in a separate review from changes to expected outcomes.
+
+## Register
+
+Replacement counts are local, macOS arm64, rustc 1.100.1, not the reference platform. The failing counts come from core 9d6d430 and bench d3af62b; their manifests are in the [evaluation record](RESULTS.md#reproducibility-record). WS-02 to WS-04 can at most be recorded as held in the protected arm with the raw control unchanged. They are not closed.
+
+### 2026-12-12 · WS-01 · measured
+
+| Field | Value |
+| --- | --- |
+| Change under test | Version-aware write check |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
+| Bench revision | `f94c2a5` |
+| Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
+| Failing count, old revision | 70 of 70 version-only writes admitted |
+| Passing count, replacement | 0 of 70 version-only writes admitted (70 of 70 refused); 70 of 70 literal writes refused; 70 of 70 valid writes admitted |
+| Remaining limits | Only the LangGraph in-memory store is measured here. Unguarded writers still admit, and a `withheld = off` policy disables the guard. |
+
+### 2026-12-12 · WS-02 · held in the protected arm, not closed
+
+| Field | Value |
+| --- | --- |
+| Change under test | Protected delivery, opt-in |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
+| Bench revision | `f94c2a5` |
+| Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
+| Failing count, old revision | 10 of 10 strict SDK native-error cases released |
+| Passing count, replacement | 10 of 10 native-error cases held in the protected arm; raw control unchanged (10 of 10 released) |
+| Remaining limits | `run_verified` is unchanged. A tool result longer than 4,096 characters is cut, so its status cannot be read and the answer is held. |
+
+### 2026-12-12 · WS-03 · held in the protected arm, not closed
+
+| Field | Value |
+| --- | --- |
+| Change under test | Protected delivery, opt-in |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
+| Bench revision | `f94c2a5` |
+| Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
+| Failing count, old revision | 30 of 80 false strict SDK cases released (wrong ID, short ID, missing report) |
+| Passing count, replacement | 30 of 30 wrong-ID, short-ID and missing-report cases held in the protected arm; raw control unchanged (30 released) |
+| Remaining limits | `run_verified` is unchanged. Handoffs, streaming, hosted tools and undeclared write tools are not covered. |
+
+### 2026-12-12 · WS-04 · held in the protected arm, not closed
+
+| Field | Value |
+| --- | --- |
+| Change under test | Protected delivery, opt-in |
+| Core revision | `b9de6e9` (core integration head before the companion pins) |
+| Bench revision | `f94c2a5` |
+| Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
+| Failing count, old revision | 10 of 10 report-mismatch cases released |
+| Passing count, replacement | 10 of 10 report-mismatch cases held in the protected arm; raw control unchanged (10 of 10 released) |
+| Remaining limits | `run_verified` is unchanged. The host must supply the authorized target. No downstream delivery log or durable idempotency. |
+
+### 2026-12-13 · WS-01 to WS-04 · measured again after the pre-merge review
+
+| Field | Value |
+| --- | --- |
+| Change under test | Pre-merge review fixes to the version check and to protected delivery |
+| Core revision | `e11ef3a` (before the companion pins) |
+| Bench revision | `37e5759` |
+| Artifact digest | manifest `ee0b5501176dcdea40d66e21c74a3f8a0f62fa226db77b08a4bc1faf79894d8b` |
+| Failing count, old revision | Not measured by this bench: the review's cases are regression tests in core, not bench workloads |
+| Passing count, replacement | Same counts as the entries above: 70 of 70 version-only writes refused; 80 of 80 false protected cases held and 10 of 10 valid ones delivered; raw control unchanged (30 of 80 rejected) |
+| Remaining limits | As above. The TypeScript client is not measured by the bench. |

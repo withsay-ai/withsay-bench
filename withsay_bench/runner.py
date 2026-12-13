@@ -111,7 +111,7 @@ def execute(core, path, profile, inputs, timeout):
                     "langgraph-checkpoint",
                 )
             }
-            jobs += ["paired", "replay", "actions", "memory", "sdk"]
+            jobs += ["paired", "replay", "actions", "memory", "sdk", "sdk_protected"]
         env = {
             "PATH": os.environ["PATH"],
             "HOME": tmp,

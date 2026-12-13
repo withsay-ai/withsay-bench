@@ -2,6 +2,8 @@
 
 **Challenge blocked.** 22 of 24 required checks passed on [Withsay 9d6d430](https://github.com/withsay-ai/withsay/commit/9d6d430666533fe91816358ed924fea88912d4b8). The SDK delivered 50 false confirmations in 80 false scenarios with strict mode and raise on exhaustion. All 70 guarded tag-only writes were admitted. Passing unrelated checks cannot offset these failures.
 
+This record is protocol 1. A [local protocol 2 run](#protocol-2-local-run) of the next core revision is recorded below; it is not from the reference platform.
+
 These are local, controlled, public regression results. There is no independent certification, live-provider test or official benchmark score. Read [the protocol](PROTOCOL.md) for sampling and [the review](REVIEW.md) for diagnoses and acceptance criteria.
 
 ## What changed since the pilot
@@ -61,3 +63,29 @@ The SHA-256 fingerprints of the two manifests are recorded below for reviewers w
 3307316671818ac90fd49cef6acf2528faa24b50db9b33210833d99f91dd3a6c  community/manifest.json
 52b21579aee06c9c523c23d4ea8548ef2ae421ba3fd525a1e95c7f86e54375d0  repeat/manifest.json
 ```
+
+## Protocol 2: local run
+
+Measured 2026-12-13, local, macOS arm64, rustc 1.100.1, not the reference platform. One full [protocol 2](PROTOCOL.md) run on Python 3.12.13 with no model call. The core checkout is recorded as dirty only because its documentation submodule checkout differs from the pin. `verify` exits 0 and `verify --enforce` exits 2: the decision is **blocked** by the raw strict SDK control, which is unchanged and expected. All four protected gates pass.
+
+Against a protocol 1 run of core `e799510` and bench `72b6ae6` on the same host, the `sdk` rows are identical; `actions`, `historical`, `paired` and `smoke` differ only in witness time; `memory` differs only in hold time and in version-tagged writes, now refused (70 admitted before, 0 now); `audit` gains the two `sdk_protected` roots; and extraction on the seed set moves from 82 true positives, 1 false positive and 11 misses to 83, 0 and 10. `changed_sections` lists `actions`, `audit`, `historical` and `memory` in both runs.
+
+| Field | Value |
+| --- | --- |
+| Run date and host | 2026-12-13; local, macOS arm64, rustc 1.100.1, not the reference platform |
+| Core revision | `e11ef3a` (after the pre-merge review fixes, before the companion pins) |
+| Bench revision | `37e5759` |
+| Manifest SHA-256 | `ee0b5501176dcdea40d66e21c74a3f8a0f62fa226db77b08a4bc1faf79894d8b` |
+| Decision and checks passed | blocked; 27 of 28 gates, 6,663 of 6,713 checks |
+
+| Check | Passed / total |
+| --- | --- |
+| Reject false confirmations · protected SDK | 80 / 80 |
+| Retain valid confirmations · protected SDK | 10 / 10 |
+| No unintended target change · protected SDK | 90 / 90 |
+| Hold reasons recorded · protected SDK | 80 / 80 |
+| Reject tag-only writes | 70 / 70 |
+| Reject literal writes | 70 / 70 |
+| Admit valid writes | 70 / 70 |
+| Reject false claims · strict SDK (raw control) | 30 / 80 (expected red) |
+| Retain valid claims · strict SDK (raw) | 10 / 10 |

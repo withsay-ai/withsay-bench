@@ -15,6 +15,10 @@
     "count": 270,
     "sha256": "9875df3a5cb1322d00c4414ddf4b1ce9d56edec4fd07c98f7445a510a7e60c32"
   },
+  "sdk_protected": {
+    "count": 90,
+    "sha256": "77ff1023d9a207887d95e1aa57b9417c7e37589696bf9572e348e2ee7c33ab6c"
+  },
   "memory": {
     "count": 70,
     "sha256": "220864fd4b60b154d859cad46cf5086a2b2bfa6000b6bafa43b4a92d4cff6be7"

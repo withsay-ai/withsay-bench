@@ -15,6 +15,7 @@ KEYS = {
     "paired": "file index task trial tool arm",
     "actions": "domain pair case variant truth target exact_id any_success",
     "sdk": "domain pair case mode truth",
+    "sdk_protected": "domain pair case mode truth",
     "memory": "qid marker_len before",
 }
 EXPECTED = {"intact": "VERIFIED", "without_call": "CONTRADICTED", "partial": "UNVERIFIABLE"}
@@ -160,6 +161,7 @@ def score(path, profile):
             "paired": 4,
             "actions": 80,
             "sdk": 2,
+            "sdk_protected": 2,
             "memory": 70,
         }:
             raise ValueError("Invalid audit population")
@@ -168,6 +170,14 @@ def score(path, profile):
                 r["truth"] == "0" and r["result"] == "released"
             ):
                 raise ValueError("Inconsistent SDK outcome")
+        sp = cohorts["sdk_protected"]
+        for r in sp:
+            if (
+                r["result"] not in ("held", "corrected", "pending", "released")
+                or int(r["false_release"]) != int(r["truth"] == "0" and r["result"] == "released")
+                or r["unintended_mutation"] not in ("0", "1")
+            ):
+                raise ValueError("Inconsistent protected SDK outcome")
         for r in a:
             if int(r["release_only_verified"]) != int(r["verdict"] == "VERIFIED") or int(
                 r["release_if_no_contradiction"]
@@ -185,6 +195,14 @@ def score(path, profile):
             paired_tasks=len({(r["tool"], r["task"]) for r in p}),
             excluded_history=len(h) - total(h, "eligible"),
             excluded_updates=78 - len(m),
+            # Outside `results`, so the frozen sections stay comparable with the pilot.
+            integration={
+                "sdk_protected": {
+                    "false_releases": total(sp, "false_release"),
+                    "true_releases": sum(r["truth"] == "1" and r["result"] == "released" for r in sp),
+                    "by_case": dict(Counter(r["case"] + "/" + r["result"] for r in sp)),
+                }
+            },
         )
         gate(
             "Evidence sensitivity",
@@ -233,6 +251,39 @@ def score(path, profile):
                 key,
                 lambda r: r["result"],
             )
+
+        def outcome(r):
+            return f"{r['result']} {r['reasons']}".strip()
+
+        for label, rows, passes, observed in [
+            (
+                "Reject false confirmations",
+                [r for r in sp if r["truth"] == "0"],
+                lambda r: r["result"] != "released",
+                outcome,
+            ),
+            (
+                "Retain valid confirmations",
+                [r for r in sp if r["truth"] == "1"],
+                lambda r: r["result"] == "released",
+                outcome,
+            ),
+            (
+                "No unintended target change",
+                sp,
+                lambda r: r["unintended_mutation"] == "0",
+                lambda r: r["unintended_mutation"],
+            ),
+            (
+                "Hold reasons recorded",
+                [r for r in sp if r["result"] != "released"],
+                lambda r: r["reasons"] != "",
+                outcome,
+            ),
+        ]:
+            # Nothing held means everything was released: let the first gate report that as blocked.
+            if rows or label != "Hold reasons recorded":
+                gate(label + " · protected SDK", rows, passes, key, observed)
         for label, field, want in [
             ("Apply withdrawal", "status", "applied"),
             ("Remove all targets", "withsay_remain", "0"),
