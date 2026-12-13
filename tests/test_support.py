@@ -20,6 +20,7 @@ SHA = {"core": "1" * 40, "docs": "2" * 40, "examples": "3" * 40, "bench": "4" * 
 SHIPPED = b"the shipped binary"
 BINARY = hashlib.sha256(SHIPPED).hexdigest()
 STEM = "withsay-v1-aarch64-apple-darwin"
+BUILT = "built from the candidate commit by the frozen runner; not the archive binary"
 STARTED = "2026-12-13T11:00:00+00:00"
 CASES = "success no_call native_error mapped_error wrong_id short_id no_report report_mismatch correct_on_retry"
 SECTIONS = {name: {"rows": name} for name in decide.SECTIONS}
@@ -49,7 +50,7 @@ def bench(card=None, meta=None, rows=None):
         "profile": "full",
         "core": {"commit": SHA["core"], "dirty": False},
         "bench": {"commit": SHA["bench"], "dirty": False},
-        "binary_sha256": BINARY,
+        "binary_sha256": "f" * 64,
         "started": STARTED,
     }
     return {**base, **(card or {})}, {**run, **(meta or {})}, cohort() if rows is None else rows
@@ -226,6 +227,7 @@ class Decision(unittest.TestCase):
         self.assertEqual(len(out["supported_use"]["checks"]), 7)
         self.assertEqual(out["candidate"], self.candidate)
         self.assertEqual(out["driven"], {"artifact": self.archive.name, "binary_sha256": BINARY})
+        self.assertEqual(out["bench_run"], BUILT)  # bound by commit, though its binary is not the shipped one
         self.assertIn("made_at", out)
 
     def assert_blocked(self, out, integrity="invalid"):
@@ -257,20 +259,24 @@ class Decision(unittest.TestCase):
             with self.subTest(meta=meta):
                 self.assert_blocked(self.run_decide(support, meta=meta))
 
-    def test_a_run_that_drove_another_build_is_invalid(self):
-        other = "c" * 64
-        for n, (bench_binary, support_binary, named) in enumerate(
-            (
-                (other, BINARY, ["bench run"]),
-                (BINARY, other, ["support run"]),
-                (other, other, ["bench run", "support run"]),  # the same build, but not the shipped one
-            )
+    def test_a_support_run_that_drove_another_build_is_invalid(self):
+        out = self.run_decide(self.support(binary_sha256="c" * 64))
+        self.assert_blocked(out)
+        self.assertEqual([p.split(":")[0] for p in out["problems"]], ["support run"])
+
+    def test_a_bench_run_of_another_commit_or_a_dirty_tree_blocks_and_is_not_labelled(self):
+        support = self.support()
+        for meta in (
+            {"core": {"commit": "9" * 40, "dirty": False}},
+            {"bench": {"commit": "9" * 40, "dirty": False}},
+            {"core": {"commit": SHA["core"], "dirty": True}},
+            {"started": "2026-12-13T09:00:00+00:00"},
         ):
-            with self.subTest(named=named):
-                support = self.support(folder=f"support{n}", binary_sha256=support_binary)
-                out = self.run_decide(support, meta={"binary_sha256": bench_binary})
+            with self.subTest(meta=meta):
+                out = self.run_decide(support, meta=meta)
                 self.assert_blocked(out)
-                self.assertEqual([p.split(":")[0] for p in out["problems"]], named)
+                self.assertEqual([p.split(":")[0] for p in out["problems"]], ["bench run"])
+                self.assertIsNone(out["bench_run"])
 
     def test_the_archive_must_be_one_the_candidate_lists(self):
         support = self.support()

@@ -4,8 +4,10 @@
 `built_at` is what "older than the candidate" is measured against: both runs must have started after it. It
 fails closed: anything missing, unreadable or for another revision makes integrity invalid and blocks.
 
-`artifact` is the release archive whose binary both runs drove. It must be one the candidate lists, under that
-name and digest, and each run's binary must be its `<name>/withsay` member, byte for byte."""
+`artifact` is the release archive whose binary the support run drove. It must be one the candidate lists, under
+that name and digest, and that run's binary must be its `<name>/withsay` member, byte for byte. The benchmark
+run cannot drive it (the frozen runner builds its own), so it is bound by commit and a clean tree only; the docs
+and examples ids follow from the core commit."""
 
 import csv
 import hashlib
@@ -20,6 +22,7 @@ from withsay_bench.runner import verify as verify_bench
 from . import runner, score
 
 SECTIONS = ("historical", "paired", "actions", "sdk")
+BENCH_BINDING = "built from the candidate commit by the frozen runner; not the archive binary"
 UNREADABLE = (OSError, ValueError, KeyError, TypeError)
 
 
@@ -99,7 +102,7 @@ def decide(bench_dir, support_dir, candidate, artifact):
     compatibility = {"decision": None, "unchanged": False}
     protected = {"id": "protected_delivery", "decision": "blocked", "observed": None}
     checks = [{"id": check, "decision": "blocked"} for check in score.EXPECTED]
-    driven, drove = None, {}
+    driven, support_binary, bench_binding = None, None, None
 
     try:
         driven = {"artifact": artifact.name, "binary_sha256": shipped_binary(artifact, candidate)}
@@ -108,8 +111,9 @@ def decide(bench_dir, support_dir, candidate, artifact):
 
     try:
         card, meta, rows = load_bench(bench_dir)
-        integrity += _same_revisions("bench run", meta, candidate)
-        drove["bench run"] = meta["binary_sha256"]
+        other = _same_revisions("bench run", meta, candidate)
+        integrity += other
+        bench_binding = None if other else BENCH_BINDING
         if meta["profile"] != "full":
             integrity.append("bench run: not the full profile")
         else:
@@ -127,18 +131,14 @@ def decide(bench_dir, support_dir, candidate, artifact):
         meta, card = runner.verify(support_dir)
         integrity += _same_revisions("support run", meta, candidate)
         integrity += card["problems"]
-        drove["support run"] = meta["binary_sha256"]
+        support_binary = meta["binary_sha256"]
         checks = card["checks"]
         blocking += [f"daemon lacks {c}" for c in card["missing_capabilities"]]
     except UNREADABLE as exc:
         integrity.append(f"support run unreadable: {exc}")
 
-    if driven:
-        integrity += [
-            f"{name}: drove another build than the one in {driven['artifact']}"
-            for name, binary in drove.items()
-            if binary != driven["binary_sha256"]
-        ]
+    if driven and support_binary and support_binary != driven["binary_sha256"]:
+        integrity.append(f"support run: drove another build than the one in {driven['artifact']}")
 
     checks = [protected, *checks]
     blocking += [f"{c['id']} is blocked" for c in checks if c["decision"] != "pass"]
@@ -146,6 +146,7 @@ def decide(bench_dir, support_dir, candidate, artifact):
     return {
         "candidate": candidate,
         "driven": driven,
+        "bench_run": bench_binding,
         "integrity": "invalid" if integrity else "pass",
         "compatibility": compatibility,
         "supported_use": {

@@ -29,7 +29,7 @@ def main():
     release.add_argument("--bench-run", type=Path, required=True)
     release.add_argument("--support-run", type=Path, required=True)
     release.add_argument("--candidate", type=Path, required=True)
-    release.add_argument("--artifact", type=Path, required=True, help="the release archive the runs drove")
+    release.add_argument("--artifact", type=Path, required=True, help="the release archive the support run drove")
     release.add_argument("--out", type=Path, required=True)
     for p in (run, check, release):
         p.add_argument("--enforce", action="store_true", help="return 2 unless the decision is pass")

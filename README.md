@@ -63,11 +63,11 @@ tar -xzf "$archive" -C "$shipped"
   --candidate candidate.json --artifact "$archive" --out release-decision.json
 ```
 
-`--artifact` must be an archive `candidate.json` lists under that name and digest, and both runs must have driven its binary byte for byte. `release-decision.json` records the two as `driven`. Only that platform's binary is exercised: the other archives and packages are listed, not run. **Known gap:** the protocol 2 runner builds its own debug binary and takes no other, so a benchmark run does not match a release archive and integrity is `invalid`. Closing the gap changes the protocol and has not been decided.
+`--artifact` must be an archive `candidate.json` lists under that name and digest, and the support run must have driven its binary byte for byte; `release-decision.json` records both as `driven`. The benchmark run cannot: the protocol 2 runner builds its own debug binary. It is bound by commit instead (the candidate's `core` and `bench`, with a clean tree), and `bench_run` then reads "built from the candidate commit by the frozen runner; not the archive binary", so its protected-delivery and compatibility results are not observations of the shipped file. Only that platform's archive is exercised: the other archives and packages are listed, not run.
 
 `candidate.json` names the release candidate: `core`, `docs`, `examples` and `bench` as full commit ids, `artifacts` as names with their SHA-256, and `built_at` with an offset. `release-decision.json` holds three separate decisions:
 
-- **integrity** is `invalid` for a missing or changed case, a crash or timeout, another revision, a binary other than the archive's, uncommitted changes, or a run that started before the candidate was built
+- **integrity** is `invalid` for a missing or changed case, a crash or timeout, another revision, a support run on a binary other than the archive's, uncommitted changes, or a run that started before the candidate was built
 - **compatibility** repeats the protocol 2 decision and says whether its frozen result sections are unchanged from [the recorded run](support/baseline.json)
 - **supported use** is `pass` only with integrity intact, the declared daemon capabilities present and every declared row met each time
 
