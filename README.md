@@ -37,7 +37,7 @@ git clone https://github.com/withsay-ai/withsay-bench.git
 cd withsay-bench
 ```
 
-The core revision for protocol 2 is pending: it will be pinned here once it has been measured. To reproduce the recorded protocol 1 results, check out core `9d6d430666533fe91816358ed924fea88912d4b8` and bench `d3af62b903779b9cee062a2436e206c78779e1e3`.
+Protocol 2 has been measured only locally, on a core integration head that is not yet public ([record](docs/RESULTS.md#protocol-2-local-run)); the public revision will be pinned here once it is merged. To reproduce the recorded protocol 1 results, check out core `9d6d430666533fe91816358ed924fea88912d4b8` and bench `d3af62b903779b9cee062a2436e206c78779e1e3`.
 
 ## What each experiment establishes
 

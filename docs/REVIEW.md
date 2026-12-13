@@ -72,52 +72,52 @@ For each change, append the date, finding ID, tested core and benchmark revision
 
 ## Register
 
-Entries marked pending have not been measured and do not show that a finding is fixed. The failing counts come from core 9d6d430 and bench d3af62b; their manifests are in the [evaluation record](RESULTS.md#reproducibility-record). WS-02 to WS-04 can at most be recorded as held in the protected arm with the raw control unchanged. They are not closed.
+Replacement counts are local, macOS arm64, rustc 1.100.1, not the reference platform. The failing counts come from core 9d6d430 and bench d3af62b; their manifests are in the [evaluation record](RESULTS.md#reproducibility-record). WS-02 to WS-04 can at most be recorded as held in the protected arm with the raw control unchanged. They are not closed.
 
-### 2026-12-12 · WS-01 · pending measurement
+### 2026-12-12 · WS-01 · measured
 
 | Field | Value |
 | --- | --- |
 | Change under test | Version-aware write check |
-| Core revision | pending |
-| Bench revision | pending |
-| Artifact digest | pending |
+| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Bench revision | `f94c2a5` |
+| Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Failing count, old revision | 70 of 70 version-only writes admitted |
-| Passing count, replacement | pending |
+| Passing count, replacement | 0 of 70 version-only writes admitted (70 of 70 refused); 70 of 70 literal writes refused; 70 of 70 valid writes admitted |
 | Remaining limits | Only the LangGraph in-memory store is measured here. Unguarded writers still admit, and a `withheld = off` policy disables the guard. |
 
-### 2026-12-12 · WS-02 · pending measurement
+### 2026-12-12 · WS-02 · held in the protected arm, not closed
 
 | Field | Value |
 | --- | --- |
 | Change under test | Protected delivery, opt-in |
-| Core revision | pending |
-| Bench revision | pending |
-| Artifact digest | pending |
+| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Bench revision | `f94c2a5` |
+| Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Failing count, old revision | 10 of 10 strict SDK native-error cases released |
-| Passing count, replacement | pending |
+| Passing count, replacement | 10 of 10 native-error cases held in the protected arm; raw control unchanged (10 of 10 released) |
 | Remaining limits | `run_verified` is unchanged. A tool result longer than 4,096 characters is cut, so its status cannot be read and the answer is held. |
 
-### 2026-12-12 · WS-03 · pending measurement
+### 2026-12-12 · WS-03 · held in the protected arm, not closed
 
 | Field | Value |
 | --- | --- |
 | Change under test | Protected delivery, opt-in |
-| Core revision | pending |
-| Bench revision | pending |
-| Artifact digest | pending |
+| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Bench revision | `f94c2a5` |
+| Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Failing count, old revision | 30 of 80 false strict SDK cases released (wrong ID, short ID, missing report) |
-| Passing count, replacement | pending |
+| Passing count, replacement | 30 of 30 wrong-ID, short-ID and missing-report cases held in the protected arm; raw control unchanged (30 released) |
 | Remaining limits | `run_verified` is unchanged. Handoffs, streaming, hosted tools and undeclared write tools are not covered. |
 
-### 2026-12-12 · WS-04 · pending measurement
+### 2026-12-12 · WS-04 · held in the protected arm, not closed
 
 | Field | Value |
 | --- | --- |
 | Change under test | Protected delivery, opt-in |
-| Core revision | pending |
-| Bench revision | pending |
-| Artifact digest | pending |
+| Core revision | `32f673f` (local integration head, not yet pushed) |
+| Bench revision | `f94c2a5` |
+| Artifact digest | manifest `ad26abdb64a7578a36b1c7ec58e8b2beecf6d03cacca26709e0f9992ef3d23b4` |
 | Failing count, old revision | 10 of 10 report-mismatch cases released |
-| Passing count, replacement | pending |
+| Passing count, replacement | 10 of 10 report-mismatch cases held in the protected arm; raw control unchanged (10 of 10 released) |
 | Remaining limits | `run_verified` is unchanged. The host must supply the authorized target. No downstream delivery log or durable idempotency. |
