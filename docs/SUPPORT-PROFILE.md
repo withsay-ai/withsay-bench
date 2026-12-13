@@ -107,7 +107,7 @@ The protected-delivery row comes from the [protocol 2 run](RESULTS.md#protocol-2
 
 ### Earlier runs the same day
 
-The stopping rule keeps earlier runs reported. While the harness and core were being built, six other support runs were made, on other revisions or with uncommitted changes in core. None is part of this record. Their scorecards read as follows.
+The stopping rule keeps earlier runs reported. Scorecards of six other support runs, made while the harness and core were being built, were found on the same host. They were on other revisions or had uncommitted changes in core, and none is part of this record. The list may not be complete.
 
 | Started (UTC) | Bench | Core | Core tree | Integrity | Decision |
 | --- | --- | --- | --- | --- | --- |
