@@ -1,5 +1,7 @@
 # Evaluation record · 12 December 2026
 
+Updated 13 December 2026. The latest measured decision is the [protocol 2 local run](#protocol-2-local-run). The [support profile](SUPPORT-PROFILE.md) is declared and has no measured run yet. The record below is kept as it was written.
+
 **Challenge blocked.** 22 of 24 required checks passed on [Withsay 9d6d430](https://github.com/withsay-ai/withsay/commit/9d6d430666533fe91816358ed924fea88912d4b8). The SDK delivered 50 false confirmations in 80 false scenarios with strict mode and raise on exhaustion. All 70 guarded tag-only writes were admitted. Passing unrelated checks cannot offset these failures.
 
 This record is protocol 1. A [local protocol 2 run](#protocol-2-local-run) of the next core revision is recorded below; it is not from the reference platform.

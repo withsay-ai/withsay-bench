@@ -1,5 +1,7 @@
 # Engineering review and proposed fixes
 
+Updated 13 December 2026. The findings below are those of 12 December. What was measured since is in the [register](#register) and the [results](RESULTS.md#protocol-2-local-run). A later framework review added findings F01 to F06; the [support profile](SUPPORT-PROFILE.md) declares their checks, which have no measured run yet.
+
 Reviewed 12 December 2026. The findings apply to [core 9d6d430](https://github.com/withsay-ai/withsay/tree/9d6d430666533fe91816358ed924fea88912d4b8) and [Bench d3af62b](https://github.com/withsay-ai/withsay-bench/tree/d3af62b903779b9cee062a2436e206c78779e1e3). This is a focused review of the measured Python, Rust and evaluation paths. It does not cover every adapter or a production deployment.
 
 **Decision**  Keep automated confirmations and withdrawal enforcement in shadow mode for the affected paths. A valid signature can coexist with a misleading confirmation. Separate evidence collection from the decision to release a message.
