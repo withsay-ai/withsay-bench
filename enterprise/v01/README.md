@@ -22,7 +22,7 @@ git clone https://github.com/sierra-research/tau-bench.git inputs/tau
 git -C inputs/tau checkout --detach 59a200c6d575d595120f1cb70fea53cef0632f6b
 curl -fLsS https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/98d7416c24c778c2fee6e6f3006e7a073259d48f/longmemeval_oracle.json -o inputs/lm.json
 (cd inputs && sha256sum -c ../inputs.sha256)
-(cd inputs/ws && CARGO_PROFILE_DEV_DEBUG=0 cargo +1.95.0 build --locked -p withsay-cli)
+(cd inputs/ws && CARGO_PROFILE_DEV_DEBUG=0 cargo +1.95.0 build --locked --bin withsay)
 export PYTHONPATH="$PWD/inputs/ws/clients/python/src"
 export WITHSAY_BIN="$PWD/inputs/ws/target/debug/withsay"
 export TAU="$PWD/inputs/tau"
