@@ -39,6 +39,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: workspace/tools
+          fetch-depth: 0 # tests/test_frozen.py reads the blobs of an earlier commit
           persist-credentials: false
       - name: Record the evaluated revisions
         run: |
@@ -70,6 +71,8 @@ jobs:
           .venv/bin/python -m withsay_bench run --profile full --out runs/community
           python -m withsay_bench verify runs/community
           BENCH_TEST_RUN=runs/community python -m unittest discover -s tests
+          .venv/bin/python -m support run --out runs/support
+          .venv/bin/python -m support verify runs/support
           python -c 'import json; print("Community result", json.load(open("runs/community/scorecard.json"))["decision"])' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

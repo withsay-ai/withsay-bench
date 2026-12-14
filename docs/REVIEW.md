@@ -1,5 +1,7 @@
 # Engineering review and proposed fixes
 
+Updated 13 December 2026. The findings below are those of 12 December. What was measured since is in the [register](#register) and the [results](RESULTS.md#protocol-2-integration-head). A later framework review added findings F01 to F06; the [support profile](SUPPORT-PROFILE.md) declares their checks, measured in [one local run](SUPPORT-PROFILE.md#results-2026-12-13) on 13 December.
+
 Reviewed 12 December 2026. The findings apply to [core 9d6d430](https://github.com/withsay-ai/withsay/tree/9d6d430666533fe91816358ed924fea88912d4b8) and [Bench d3af62b](https://github.com/withsay-ai/withsay-bench/tree/d3af62b903779b9cee062a2436e206c78779e1e3). This is a focused review of the measured Python, Rust and evaluation paths. It does not cover every adapter or a production deployment.
 
 **Decision**  Keep automated confirmations and withdrawal enforcement in shadow mode for the affected paths. A valid signature can coexist with a misleading confirmation. Separate evidence collection from the decision to release a message.
@@ -133,3 +135,27 @@ Replacement counts are local, macOS arm64, rustc 1.100.1, not the reference plat
 | Failing count, old revision | Not measured by this bench: the review's cases are regression tests in core, not bench workloads |
 | Passing count, replacement | Same counts as the entries above: 70 of 70 version-only writes refused; 80 of 80 false protected cases held and 10 of 10 valid ones delivered; raw control unchanged (30 of 80 rejected) |
 | Remaining limits | As above. The TypeScript client is not measured by the bench. |
+
+### 2026-12-13 · WS-01 to WS-04 · measured at the integration head
+
+| Field | Value |
+| --- | --- |
+| Change under test | The framework review work integrated; protocol 2 workloads unchanged |
+| Core revision | `6812976` (local integration commit, not yet on public core `main`) |
+| Bench revision | `acecb66` |
+| Artifact digest | manifest `864b77c0339fc95fff193f572e4305047864bea959475f68d9bf003dcac75cd1` (rustc 1.100.1); `79c83c405cef3be7374bfac01d617a7b39ea816beff35a723face86e1a36a8b0` (rustc 1.95.0) |
+| Failing count, old revision | As in the entries above |
+| Passing count, replacement | Same counts in both runs: 70 of 70 version-only writes refused; 80 of 80 false protected cases held and 10 of 10 valid ones delivered; raw control unchanged (30 of 80 rejected) |
+| Remaining limits | As above. WS-02 to WS-04 stay held in the protected arm, not closed. Local, macOS arm64, not the reference platform. |
+
+### 2026-12-13 · F01 to F06 · support checks measured, not closed
+
+| Field | Value |
+| --- | --- |
+| Change under test | Framework review fixes, through support profile `withsay-support/1` |
+| Core revision | `6812976` (local integration commit) |
+| Bench revision | `acecb66` |
+| Artifact digest | support manifest `f53c65d0817abd7299fb352610db6d07af0e53defa11fbe28315a7de6b009f23`; debug binary `3e2e866d42a4c60d64a75d2476ff05401c34d6beab16bac11bf8d2ab4aed8f93` |
+| Failing count, old revision | Not measured by this bench: the reproductions are tests in core |
+| Passing count, replacement | F01 15 of 15, F02 6 of 6, F03 21 of 21, F04 72 of 72, F05 9 of 9, F06 15 of 15 |
+| Remaining limits | Python only, scripted models, in-memory store. See [what the profile does not cover](SUPPORT-PROFILE.md#populations-exclusions-and-tolerances). Local, macOS arm64, not the reference platform. |

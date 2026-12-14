@@ -1,0 +1,11 @@
+{
+  "note": "SHA-256 of the frozen result sections (sorted compact JSON) of the protocol 2 full run recorded in docs/RESULTS.md. Timings are not in these sections.",
+  "core": "e11ef3ae6f360c74693551afd0e831e3fd580fa6",
+  "bench": "37e57593193925d970c48546d06f836c9c71bea8",
+  "sections": {
+    "historical": "e8716bc49ad544dc3b8c22af521c77d271b2179b7ebf5c139e62d9e2148f3e53",
+    "paired": "eb6b6d7758c6f830eea607863842f2c92edb7fb57b3860e84f6736ff179f99f5",
+    "actions": "ee486d5c99de030efbafc4bd3245ff58ed28ca2da073b03e0958a31c890e6b2f",
+    "sdk": "4a5be2325a48b631661c20c851ac9c7b3afb672895455c0d72b48f8462bed074"
+  }
+}

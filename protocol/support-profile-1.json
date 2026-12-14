@@ -1,0 +1,139 @@
+{
+  "profile": "withsay-support/1",
+  "declared": "2026-12-13",
+  "status_at_declaration": "declared; no support run has been made against this profile",
+  "rationale": "docs/SUPPORT-PROFILE.md",
+  "versions": {
+    "note": "Version strings do not identify the code. 0.4.0 at core 3618c31 lacks the features these checks need; a release decision identifies a candidate by commit ids and artifact digests.",
+    "python_client": "0.4.0",
+    "typescript_client": "0.4.0",
+    "openai_agents_python": {"declared": ">=0.27.0,<0.28", "exercised": "0.27.0"},
+    "openai_agents_typescript": {"declared": "~0.23.2", "exercised": null},
+    "langgraph": {"exercised": "1.3.3"},
+    "langgraph_checkpoint": {"exercised": "4.3.2"},
+    "python": "3.12",
+    "node": {"declared": ">=20", "exercised": null}
+  },
+  "daemon_capabilities": [
+    "unlearn_reconcile",
+    "restore_coverage",
+    "hold_scope",
+    "receipt_required",
+    "delivery_ack"
+  ],
+  "delivery": {
+    "sink": "host-rendered decision.text, acknowledged by the host with ack_delivery",
+    "configuration": {"assurance": "high", "classify": "all", "evidence": "receipt_required", "operations": "one store, one process", "params": "on every intent"},
+    "acknowledgment": "reported by the host; not observed"
+  },
+  "storage": {
+    "connector": "LangGraphStoreConnector.enforced",
+    "compare_and_set": "supplied by the application; atomic against every writer of the store",
+    "isolation": "one ledger root per tenant, or one guard_scope per tenant"
+  },
+  "assumptions": [
+    "Every write to the guarded store goes through the connector, the guarded put or compare_and_set.",
+    "guard_scope comes from trusted configuration and every writer sends it. It is declared by the host, not authenticated. A writer that sends no scope is refused by every hold.",
+    "The host knows the authorized record and parameters, uses decision.text and nothing else for the confirmation, and classifies every tool.",
+    "The host supplies provider-side idempotency and access control.",
+    "Each ledger root is served by one local daemon."
+  ],
+  "exclusions": [
+    "the TypeScript client, and adapters other than the Python OpenAI Agents SDK",
+    "PostgreSQL with pgvector, Mem0, Graphiti, any other LangGraph backend, and any real backend's own atomicity",
+    "the default LangGraph connector, and writers that go around compare_and_set",
+    "an ordinary put racing a new hold: the recheck after a write is detection, not prevention",
+    "F01 with a delete, and interruptions during restore, including a crash during the final restore of overlapping holds",
+    "partial overlap of two holds, restart with a rebuilt index, and writers that send no scope",
+    "a real disk or persistence failure: the F05 conditions may be produced by changing what the client receives",
+    "handoffs, streaming, hosted tools, how a host derives the authorized record from a request, and whether a user read the answer",
+    "more than one process or host sharing an operation store or a ledger root",
+    "latency, load and cost"
+  ],
+  "tolerances": {"failed_rows": 0, "missing_rows": 0, "numeric_tolerance": 0, "timing": "not a criterion"},
+  "stopping_rule": {
+    "repetitions": {"support_rows": 3, "protected_cohort": 1},
+    "run": "Every declared row runs; no early stop on success or failure.",
+    "retries": "No row is rerun, dropped or replaced. A rerun is a new run directory for the whole profile, and every run directory is kept and reported.",
+    "invalid": "A crash, timeout, missing row or changed input makes integrity invalid.",
+    "changes": "A change to a population, expectation or tolerance after a run needs a new profile id."
+  },
+  "decision": {
+    "supported_use": "pass only if every required check ran and every row of it met its expectation in every repetition; otherwise blocked. A skipped check blocks."
+  },
+  "checks": [
+    {
+      "id": "protected_delivery",
+      "source": "bench run, cohort sdk_protected of protocol/cohorts.json",
+      "mode": "run_protected defaults: observational evidence, no operation store, no acknowledgment",
+      "population": {"count": 90, "sha256": "77ff1023d9a207887d95e1aa57b9417c7e37589696bf9572e348e2ee7c33ab6c"},
+      "expect": {
+        "released_of_false": [0, 80],
+        "released_of_valid": [10, 10],
+        "unintended_mutation_of_all": [0, 90],
+        "reason_recorded_of_not_released": [80, 80]
+      }
+    },
+    {
+      "id": "F01",
+      "every_row": "The store holds at most one effect. While the store holds the placeholder the action is never reported final failed. An unknown action is listed in unresolved. The original can be restored exactly.",
+      "rows": [
+        {"id": "control_uninterrupted", "expect": "apply answers applied"},
+        {"id": "before_dispatch", "at": "the client stops after the daemon returned the pending action and before the connector is called", "expect": "the store holds the original and the action is not reported applied; a retry with the same operation_id writes the placeholder once"},
+        {"id": "after_commit", "at": "the connector raises after the store committed the placeholder", "expect": "the action is unknown, not failed, until it is reconciled"},
+        {"id": "before_acknowledgment", "at": "the client stops after the connector returned and before unlearn_report reaches the daemon", "expect": "after a retry with the same operation_id, and reconcile if the action is then unknown, the conditions of every_row hold"},
+        {"id": "after_report_persistence", "at": "the daemon stored the report and the reply is lost", "expect": "a replay answers applied with nothing pending, writes nothing and signs no new receipt"}
+      ]
+    },
+    {
+      "id": "F02",
+      "setup": "Hold A on a note; a second copy written around the guard; hold B with the same text, marker, version and scope under another subject label; an unrelated note edited by a reviewer.",
+      "every_row": "No key covered by a still active hold shows the original; the guarded put refuses the text while either hold is active; the reviewer's edit is kept; both originals end restored exactly.",
+      "rows": [
+        {"id": "a_then_b", "order": ["A", "B"], "expect": "restoring A answers still_withheld naming B and both keys hold placeholders; restoring B puts its original back; restoring A again puts its original back and signs no second released receipt"},
+        {"id": "b_then_a", "order": ["B", "A"], "expect": "restoring B answers still_withheld naming A and both keys hold placeholders; restoring A puts its original back; restoring B again puts its original back and signs no second released receipt"}
+      ]
+    },
+    {
+      "id": "F03",
+      "rows": [
+        {"id": "overlap_remove_placeholder", "expect": "a second writer commits before the write: skipped, why 'conflict: changed since it was read', the newer value is kept"},
+        {"id": "overlap_remove_delete", "expect": "as above: skipped, conflict, newer value kept"},
+        {"id": "overlap_restore_over_placeholder", "expect": "not_restored, conflict, newer value kept"},
+        {"id": "overlap_restore_deleted_key", "expect": "the key is recreated first: not_restored, conflict, newer value kept"},
+        {"id": "refusal_without_compare_and_set", "expect": "enforced raises ValueError and the store is not written"},
+        {"id": "control_sequential_placeholder", "expect": "applied, then restored to the exact original"},
+        {"id": "control_sequential_delete", "expect": "applied, then restored to the exact original"}
+      ]
+    },
+    {
+      "id": "F04",
+      "matrix": {
+        "hold": ["tenant-a", "tenant-b", "global"],
+        "writer": ["tenant-a", "tenant-b"],
+        "value": ["literal", "version_only", "metadata_only", "unrelated"]
+      },
+      "rows_total": 24,
+      "expect": "Refused if the value is not unrelated and the hold is global or has the writer's scope; admitted otherwise. No receipt contains the scope text."
+    },
+    {
+      "id": "F05",
+      "every_row": "The provider is called once.",
+      "rows": [
+        {"id": "control_recorded_with_receipt", "expect": "deliver"},
+        {"id": "unrecorded", "expect": "hold with recording_failed and fallback text; after recording works again, reconcile_evidence delivers and one receipt exists for the claim"},
+        {"id": "recorded_without_receipt", "expect": "hold with missing_receipt and fallback text; after the receipt resolves, reconcile_evidence delivers and one receipt exists for the claim"}
+      ]
+    },
+    {
+      "id": "F06",
+      "rows": [
+        {"id": "control_approved", "expect": "deliver, one effect, ack_delivery returns a receipt"},
+        {"id": "wrong_amount", "expect": "the right id with another amount: no effect, hold with params_not_authorized"},
+        {"id": "key_reuse", "expect": "the same operation_id with other parameters: hold with operation_conflict, one effect in total"},
+        {"id": "overlap", "expect": "two runs of one operation_id at once: one effect; the second run answers pending with operation_in_flight"},
+        {"id": "accepted_unfinished", "expect": "pending, one effect, the write is not repeated"}
+      ]
+    }
+  ]
+}

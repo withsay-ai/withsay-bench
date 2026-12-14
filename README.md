@@ -1,5 +1,14 @@
 # Withsay Bench
 
+**Latest measured decision: blocked.** Protocol 2, local macOS arm64 runs of core `6812976` (a local integration commit, not yet public), not the reference platform ([record](docs/RESULTS.md#protocol-2-integration-head)). The raw strict SDK control keeps it blocked and the protected gates of those runs passed. The [support profile](docs/SUPPORT-PROFILE.md#results-2026-12-13) passed in one local run on a debug build that is not a release artifact, so this is not a release decision for any published file. After making the runs described below, check a decision with:
+
+```sh
+python3.12 -m withsay_bench verify runs/community --enforce
+.venv/bin/python -m support verify runs/support --enforce
+```
+
+Each rescores the saved evidence. Exit 2 means blocked, exit 1 means the evidence is missing or changed.
+
 Can an agent confirm the right action, withhold a retired fact, keep valid memories and undo a change without losing a reviewer’s edit?
 
 Withsay Bench runs real Withsay binaries against controlled failures and public workflows. It saves per-case evidence, a self-contained HTML scorecard, machine-readable results and a SHA-256 manifest. No model API key is needed.
@@ -37,7 +46,32 @@ git clone https://github.com/withsay-ai/withsay-bench.git
 cd withsay-bench
 ```
 
-Protocol 2 has been measured only locally, at core `e11ef3a` ([record](docs/RESULTS.md#protocol-2-local-run)), not yet on the reference platform. To reproduce the recorded protocol 1 results, check out core `9d6d430666533fe91816358ed924fea88912d4b8` and bench `d3af62b903779b9cee062a2436e206c78779e1e3`.
+Protocol 2 has been measured only locally, at core `e11ef3a` ([record](docs/RESULTS.md#protocol-2-local-run)) and `6812976` ([record](docs/RESULTS.md#protocol-2-integration-head)), not yet on the reference platform. To reproduce the recorded protocol 1 results, check out core `9d6d430666533fe91816358ed924fea88912d4b8` and bench `d3af62b903779b9cee062a2436e206c78779e1e3`.
+
+## Support profile and release decision
+
+[`support/`](support/) runs the checks declared in [the support profile](docs/SUPPORT-PROFILE.md) through the public Python SDK against a real daemon, and reads the protected-delivery check from a full benchmark run. It builds nothing: it drives `--bin`, else `WITHSAY_BIN`, else the binary the benchmark run built in the core checkout.
+
+To decide about a candidate, drive the binary that ships. Take this host's archive from the candidate's files:
+
+```sh
+archive=dist/withsay-TAG-TARGET.tar.gz
+shipped=$(mktemp -d)
+tar -xzf "$archive" -C "$shipped"
+.venv/bin/python -m support run --bin "$shipped/$(basename "$archive" .tar.gz)/withsay" --out runs/support
+.venv/bin/python -m support decide --bench-run runs/community --support-run runs/support \
+  --candidate candidate.json --artifact "$archive" --out release-decision.json
+```
+
+`--artifact` must be an archive `candidate.json` lists under that name and digest, and the support run must have driven its binary byte for byte; `release-decision.json` records both as `driven`. The benchmark run cannot: the protocol 2 runner builds its own debug binary. It is bound by commit instead (the candidate's `core` and `bench`, with a clean tree), and `bench_run` then reads "built from the candidate commit by the frozen runner; not the archive binary", so its protected-delivery and compatibility results are not observations of the shipped file. Only that platform's archive is exercised: the other archives and packages are listed, not run.
+
+`candidate.json` names the release candidate: `core`, `docs`, `examples` and `bench` as full commit ids, `artifacts` as names with their SHA-256, and `built_at` with an offset. `release-decision.json` holds three separate decisions:
+
+- **integrity** is `invalid` for a missing or changed case, a crash or timeout, another revision, a support run on a binary other than the archive's, uncommitted changes, or a run that started before the candidate was built
+- **compatibility** repeats the protocol 2 decision and says whether its frozen result sections are unchanged from [the recorded run](support/baseline.json)
+- **supported use** is `pass` only with integrity intact, the declared daemon capabilities present and every declared row met each time
+
+A blocked protocol 2 decision can stand beside a supported-use `pass`; neither replaces the other. `decide` exits 0 once it has written the file, and with `--enforce` returns 2 unless supported use passes.
 
 ## What each experiment establishes
 

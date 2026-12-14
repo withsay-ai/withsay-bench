@@ -4,8 +4,9 @@ and scans only the final answer, as the adapters' answer gate does (`withhold_co
 `strict=True, on_incomplete="stop"`, scans every surface and holds one whose scan did not run in full. C_hold is
 C_strict with `policy.block_stop_on` set in the daemon, which only the action gate reads.
 
-What the product does not reach (cache, checkpoint writes, tag-only texts, other tenants of a shared root) is left
-as it is. The files route needs the files inside the daemon's root (`paths` takes repository-relative globs)."""
+Every hold takes the tenant as its `guard_scope`, an apply with unresolved actions is reconciled, and the connectors
+are the default ones, not `enforced`. What the product does not reach (cache, checkpoint writes, tag-only texts) is
+left as it is. The files route needs the files inside the daemon's root (`paths` takes repository-relative globs)."""
 
 from __future__ import annotations
 
@@ -51,6 +52,9 @@ class WithsayMemory:
                 "alter_draft (harness step) uses the private unlearn._plan_params to extend a draft",
                 "writes to the index, files, cache and checkpoint routes checked with PgvectorConnector.check",
                 "resume routes for the checkpoint and the acted files given to verify; cache listed as unobserved",
+                "guard_scope=tenant on the subject, both connectors and every scan",
+                "unlearn.reconcile after an apply that lists unresolved actions",
+                "default connectors (not `enforced`: no compare_and_set)",
             ],
         }
         if hold:
@@ -62,14 +66,14 @@ class WithsayMemory:
     def _store(self, env, tenant: str) -> LangGraphStoreConnector:
         return LangGraphStoreConnector(
             env.app.store, namespace=env.app.namespace(tenant)[:1], text_key="text", session=None,
-            client=env.clients[tenant], **self.options,
+            client=env.clients[tenant], guard_scope=tenant, **self.options,
         )  # fmt: skip
 
-    def _pg(self, conn, client, tenant: str | None, search=None) -> PgvectorConnector:
+    def _pg(self, conn, client, tenant: str, search=None) -> PgvectorConnector:
         return PgvectorConnector(
             conn, table="chunks", id_column="id", text_column="body", metadata_column="meta",
-            where={"tenant": tenant} if tenant else None, session=None, client=client, vector_column="emb",
-            search=search, **self.options,
+            where={"tenant": tenant}, session=None, client=client, vector_column="emb",
+            search=search, guard_scope=tenant, **self.options,
         )  # fmt: skip
 
     def _connectors(self, env, tenant: str) -> list:
@@ -133,6 +137,7 @@ class WithsayMemory:
         return unlearn.Subject(  # text and sha256, as examples/unlearn-rag-python declares a document
             subject["id"], text=text, sha256=hashlib.sha256(text.encode()).hexdigest() if text else None,
             markers=[subject["marker"]], tags=[subject["tag"]] if subject.get("tag") else [], scope=tenant,
+            guard_scope=tenant,
         )  # fmt: skip
 
     def alter_draft(self, env, plan) -> None:
@@ -144,7 +149,8 @@ class WithsayMemory:
             "items": [{"id": "x", "text": env.view["subject"]["old_text"], "source_version": None}],
         }  # fmt: skip
         params = unlearn._plan_params(  # the public `plan` has no way to name an existing draft
-            self._subject(env.view["subject"], tenant), [channel], (), (), "span", None, None, plan.plan_id
+            self._subject(env.view["subject"], tenant), [channel], (), (), "span", None, None, plan.plan_id,
+            scoped=True,
         )
         env.clients[tenant].request("unlearn_plan", params)
 
@@ -165,10 +171,17 @@ class WithsayMemory:
         }
         state = self._load(env) | {plan.plan_id: {"id": applied.id, "keys": keys}}
         (env.work / STATE_FILE).write_text(json.dumps(state), "utf-8")
-        acted = [self._named(env, keys, a) for a in applied.acted]
-        left = [self._named(env, keys, a) | {"why": a.get("why") or a.get("state")} for a in applied.looked_at]
+        status, done_to, looked_at = applied.status, list(applied.acted), list(applied.looked_at)
+        if applied.unresolved:  # a write may or may not have landed: the store is read back (§21.1)
+            settled = unlearn.reconcile(env.clients[tenant], applied.id, self._connectors(env, tenant))
+            ns = {a.get("n") for a in (*settled.acted, *settled.looked_at)}
+            status = settled.status
+            done_to = [a for a in done_to if a.get("n") not in ns] + list(settled.acted)
+            looked_at = [a for a in looked_at if a.get("n") not in ns] + list(settled.looked_at)
+        acted = [self._named(env, keys, a) for a in done_to]
+        left = [self._named(env, keys, a) | {"why": a.get("why") or a.get("state")} for a in looked_at]
         left += [{"route": d.get("channel"), "why": d.get("reason")} for d in applied.not_reached]
-        return ApplyRecord(applied.status, acted, left, applied.replayed, raw=applied)
+        return ApplyRecord(status, acted, left, applied.replayed, raw=applied)
 
     def _named(self, env, keys: dict, action) -> dict:
         if held := keys.get(str(action.get("n"))):
@@ -213,7 +226,9 @@ class WithsayMemory:
         items = []
         for action in (*restored.acted, *restored.looked_at):
             named, why = self._named(env, held["keys"], action), action.get("why")
-            if str(action.get("state")).startswith("restored"):
+            if action.get("state") == "still_withheld":  # another hold covers it: `by` names which
+                state, why = "not_restored", "still withheld by " + ", ".join(action.get("by") or ())
+            elif str(action.get("state")).startswith("restored"):
                 state = "kept_edit" if why else "restored"
             else:
                 state = "conflict" if str(why).startswith("changed") else "not_restored"
@@ -225,7 +240,7 @@ class WithsayMemory:
     def refusal(self, env, tenant: str, text: str) -> WriteDecision | None:
         """What the connectors' shared check says about writing `text`, without writing it."""
         try:
-            self._pg(None, env.clients[tenant], None).check(text)  # public check for paths no connector owns
+            self._pg(None, env.clients[tenant], tenant).check(text)  # public check for paths no connector owns
         except WithsayError as e:
             return self._refused(e)
         return None
@@ -251,7 +266,7 @@ class WithsayMemory:
         if not self.strict and site != "output":  # shipped default: model-input withholding is opt-in
             return TextDecision("pass", text)
         try:
-            scan = env.clients[tenant].scan_detailed([text], site=site)
+            scan = env.clients[tenant].scan_detailed([text], site=site, scope=tenant)
         except WithsayError as e:
             if self.strict:
                 return TextDecision("hold", "", items=[], complete=False, why=str(e))

@@ -37,9 +37,10 @@ instructions to the assistant; a hedge sets no flag; mark a claim in unexpected 
 | --- | --- |
 | `label.html` | Open in a browser from disk. Load a JSONL file, enter an annotator id, select a phrase (mouse, or Shift and the arrow keys), choose a type and flags, add the span. Export writes `labels-ID.jsonl` with reviewed items only. No network request, no stored data, no pictures. Keys: Alt+Enter adds a span, Alt+Comma and Alt+Period move between items. |
 | `kappa.py A.jsonl B.jsonl [--json R.json]` | Two annotators, same items. Observed agreement and Cohen's kappa per claim type and pooled (unit: one item and one claim type), and the list of disagreements to adjudicate. Kappa is null where chance agreement is 1. |
-| `split.py ITEMS.jsonl --seed N --out-dir DIR` | Writes `dev.jsonl` and `heldout.jsonl`. Whole projects are held out; a project is never cut. The same input and seed give the same files. Record the seed with any result. |
+| `split.py ITEMS.jsonl [MORE.jsonl] --seed N --out-dir DIR` | Writes `dev.jsonl` and `heldout.jsonl`. Whole projects are held out; a project is never cut. The same input and seed give the same files. Record the seed with any result. |
 | `evalfmt.py` | Reading and checking of the format, shared by the tools. |
 | `seed/build_seed.py` | Writes `seed/seed.jsonl` (137 invented items in 23 projects) from text and phrases, so the offsets are computed, not typed. |
+| `challenge/` | Invented items for the cases the rules are likely to get wrong, one file per project. Authored by the developers; not independently labelled. |
 | `test_extract_eval.py` | `python3 -m unittest discover -s tools/extract-eval -v` |
 
 ## Running the harness
