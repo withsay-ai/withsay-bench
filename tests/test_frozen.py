@@ -1,11 +1,12 @@
-"""The files protocol 2 is frozen on are byte for byte those of the commit the support profile started from."""
+"""The files protocol 2 is frozen on are byte for byte those of the commit the support profile started
+from, except runner.py, which since builds the CLI by binary name."""
 
 import subprocess
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "676b4e1aa48e72cf78db6e4b99b7df786d5f7b16"
+BASE = "a19a60eb557b60643dbee8e2e6cbcf3d2e83ceea"
 FROZEN = [
     "withsay_bench",
     *(
