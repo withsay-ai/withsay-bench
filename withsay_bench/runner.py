@@ -63,7 +63,7 @@ def invoke(args, cwd, env, timeout):
 
 def build(core):
     target = core / "target"
-    for args in (["-p", "withsay-cli"], ["-p", "withsay-extract", "--example", "eval"]):
+    for args in (["--bin", "withsay"], ["-p", "withsay-extract", "--example", "eval"]):
         subprocess.run(
             ["cargo", "build", "--locked", "--target-dir", target, *args], cwd=core, check=True
         )
